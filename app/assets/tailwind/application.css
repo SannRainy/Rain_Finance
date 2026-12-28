@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Core Base Palette — Light Mode Anchors */
+  --color-canvas: oklch(0.978 0.004 235);         /* #F6F8FA Cloud Paper */
+  --color-surface: oklch(1 0 0);                  /* #FFFFFF Sheet White */
+  --color-ink: oklch(0.242 0.029 240);            /* #14212B Storm Ink */
+  --color-muted: oklch(0.517 0.027 240);          /* #5B6B79 Mist Slate */
+  --color-hairline: oklch(0.903 0.013 240);       /* #D8E0E6 Hairline */
+
+  /* Core Base Palette — Dark Mode Anchors */
+  --color-storm-canvas: oklch(0.196 0.024 240);   /* #0E171E Deep Storm */
+  --color-storm-surface: oklch(0.236 0.027 240);  /* #142029 Slate Sheet */
+  --color-storm-ink: oklch(0.946 0.010 235);      /* #E8EEF2 Crisp Fog */
+  --color-storm-muted: oklch(0.695 0.027 240);    /* #91A2B0 Cool Ash */
+  --color-storm-hairline: oklch(0.321 0.031 240); /* #253542 Storm Rule */
+
+  /* Brand Accent — Rain Teal */
+  --color-brand-50: oklch(0.962 0.018 205);
+  --color-brand-100: oklch(0.918 0.035 205);
+  --color-brand-300: oklch(0.755 0.095 206);
+  --color-brand-400: oklch(0.665 0.104 206);      /* ~#38A3B0 Bright Teal (dark mode) */
+  --color-brand-500: oklch(0.578 0.095 207);
+  --color-brand-600: oklch(0.495 0.082 208);      /* ~#0F6E7A Rain Teal (light mode) */
+  --color-brand-700: oklch(0.422 0.070 209);
+
+  /* Semantic Status Colors (Invoice & Payment States Only) */
+  --color-status-paid: oklch(0.512 0.119 154);        /* #1F7A4C */
+  --color-status-paid-bg: oklch(0.963 0.022 158);     /* #EAF6F0 */
+  --color-status-paid-dark: oklch(0.742 0.125 154);
+  --color-status-paid-dark-bg: oklch(0.282 0.048 158);
+
+  --color-status-issued: oklch(0.486 0.138 256);      /* #1D5FA8 */
+  --color-status-issued-bg: oklch(0.955 0.020 250);   /* #ECF3FB */
+  --color-status-issued-dark: oklch(0.742 0.115 250);
+  --color-status-issued-dark-bg: oklch(0.278 0.052 252);
+
+  --color-status-overdue: oklch(0.485 0.184 26);      /* #B42318 */
+  --color-status-overdue-bg: oklch(0.957 0.021 20);   /* #FDEEEC */
+  --color-status-overdue-dark: oklch(0.735 0.155 24);
+  --color-status-overdue-dark-bg: oklch(0.280 0.068 24);
+
+  --color-status-draft: oklch(0.517 0.027 240);       /* #5B6B79 */
+  --color-status-draft-bg: oklch(0.955 0.008 235);    /* #EEF2F5 */
+  --color-status-draft-dark: oklch(0.695 0.027 240);
+  --color-status-draft-dark-bg: oklch(0.278 0.024 240);
+
+  --color-status-review: oklch(0.525 0.125 72);       /* #9A5B00 */
+  --color-status-review-bg: oklch(0.968 0.028 84);    /* #FDF5E6 */
+  --color-status-review-dark: oklch(0.785 0.125 78);
+  --color-status-review-dark-bg: oklch(0.288 0.054 72);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

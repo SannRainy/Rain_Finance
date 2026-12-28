@@ -1,0 +1,39 @@
+<%# Minimal unstyled scaffold pending DESIGN.md approval (Agent.md §8) %>
+<main>
+  <h1>Create workspace</h1>
+
+  <% if flash[:alert].present? %>
+    <p role="alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <%= form_with scope: :registration, url: registration_path do |form| %>
+    <div>
+      <%= form.label :account_name, "Company / workspace name" %>
+      <%= form.text_field :account_name, value: @account&.name, required: true %>
+    </div>
+
+    <div>
+      <%= form.label :full_name, "Full name" %>
+      <%= form.text_field :full_name, value: @user&.full_name, required: true %>
+    </div>
+
+    <div>
+      <%= form.label :email_address, "Email" %>
+      <%= form.email_field :email_address, value: @user&.email_address, required: true, autocomplete: "email" %>
+    </div>
+
+    <div>
+      <%= form.label :password, "Password" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password" %>
+    </div>
+
+    <div>
+      <%= form.label :password_confirmation, "Confirm password" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+    </div>
+
+    <%= form.submit "Create workspace" %>
+  <% end %>
+
+  <p><%= link_to "Sign in", new_session_path %></p>
+</main>

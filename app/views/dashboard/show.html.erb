@@ -1,0 +1,15 @@
+<%# Minimal unstyled scaffold pending DESIGN.md approval (Agent.md §8) %>
+<main>
+  <h1>RainFinance</h1>
+
+  <% if flash[:notice].present? %>
+    <p><%= flash[:notice] %></p>
+  <% end %>
+
+  <% if @account.present? %>
+    <p>Workspace: <%= @account.name %> (<%= @account.default_currency %>)</p>
+    <p>Role: <%= @membership.role %></p>
+  <% end %>
+
+  <%= button_to "Sign out", session_path, method: :delete %>
+</main>
