@@ -27,6 +27,7 @@ module Invoices
 
         previous_status = @invoice.status
         @invoice.update!(status: :void, voided_at: Time.current)
+        @invoice.payment_attempts.active.update_all(status: "cancelled", updated_at: Time.current)
 
         @invoice.record_audit!(
           action: "invoice.voided",

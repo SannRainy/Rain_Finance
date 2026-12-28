@@ -35,6 +35,10 @@ class InvoicePolicy < ApplicationPolicy
     member? && same_account?
   end
 
+  def create_payment_link?
+    finance_or_owner? && same_account? && record.payable?
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.none unless membership

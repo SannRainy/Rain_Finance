@@ -16,6 +16,8 @@ class Invoice < ApplicationRecord
 
   belongs_to :client
   has_many :invoice_items, dependent: :destroy
+  has_many :payment_attempts, dependent: :destroy
+  has_many :payments, dependent: :destroy
   has_one_attached :pdf
 
   accepts_nested_attributes_for :invoice_items, allow_destroy: true,
@@ -58,6 +60,10 @@ class Invoice < ApplicationRecord
 
   def voidable?
     (draft? || issued? || overdue?) && paid_amount.zero?
+  end
+
+  def payable?
+    (issued? || partially_paid? || overdue?) && remaining_amount.positive?
   end
 
   def pdf_available?

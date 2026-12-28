@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
   resources :clients
   resources :invoices do
+    resources :payment_attempts, only: :create
     member do
       post :issue
       post :void
@@ -15,6 +16,10 @@ Rails.application.routes.draw do
   end
   resources :memberships, only: %i[ index create update destroy ]
   resources :audit_logs, only: :index
+
+  namespace :webhooks do
+    post "payments/:provider", to: "payments#create", as: :payments
+  end
 
   get "signup", to: "registrations#new", as: :signup
   get "up" => "rails/health#show", as: :rails_health_check

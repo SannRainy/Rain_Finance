@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_173215) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -137,6 +137,49 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_173215) do
     t.check_constraint "role::text = ANY (ARRAY['owner'::character varying, 'finance'::character varying, 'staff'::character varying]::text[])", name: "memberships_role_check"
   end
 
+  create_table "payment_attempts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "invoice_id", null: false
+    t.string "provider", default: "midtrans", null: false
+    t.string "order_id", null: false
+    t.string "status", default: "pending", null: false
+    t.bigint "amount", null: false
+    t.string "payment_url"
+    t.datetime "expires_at"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "invoice_id"], name: "index_payment_attempts_on_account_id_and_invoice_id"
+    t.index ["account_id"], name: "index_payment_attempts_on_account_id"
+    t.index ["invoice_id"], name: "index_payment_attempts_on_invoice_id"
+    t.index ["provider", "order_id"], name: "index_payment_attempts_on_provider_and_order_id", unique: true
+    t.check_constraint "amount > 0", name: "payment_attempts_amount_positive_check"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'paid'::character varying, 'expired'::character varying, 'cancelled'::character varying, 'failed'::character varying]::text[])", name: "payment_attempts_status_check"
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "invoice_id", null: false
+    t.bigint "payment_attempt_id"
+    t.boolean "needs_review", default: false, null: false
+    t.string "provider", null: false
+    t.string "provider_transaction_id", null: false
+    t.string "status", default: "pending", null: false
+    t.bigint "amount", null: false
+    t.string "currency", default: "IDR", null: false
+    t.datetime "paid_at"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "invoice_id"], name: "index_payments_on_account_id_and_invoice_id"
+    t.index ["account_id"], name: "index_payments_on_account_id"
+    t.index ["invoice_id"], name: "index_payments_on_invoice_id"
+    t.index ["payment_attempt_id"], name: "index_payments_on_payment_attempt_id"
+    t.index ["provider", "provider_transaction_id"], name: "index_payments_on_provider_and_provider_transaction_id", unique: true
+    t.check_constraint "amount >= 0", name: "payments_amount_non_negative_check"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'settlement'::character varying, 'capture'::character varying, 'deny'::character varying, 'cancel'::character varying, 'expire'::character varying, 'refund'::character varying, 'failed'::character varying]::text[])", name: "payments_status_check"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -155,6 +198,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_173215) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "webhook_events", force: :cascade do |t|
+    t.bigint "account_id"
+    t.bigint "payment_id"
+    t.string "provider", null: false
+    t.string "event_id", null: false
+    t.string "event_type"
+    t.string "status", default: "pending", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.text "error_message"
+    t.datetime "processed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_webhook_events_on_account_id"
+    t.index ["payment_id"], name: "index_webhook_events_on_payment_id"
+    t.index ["provider", "event_id"], name: "index_webhook_events_on_provider_and_event_id", unique: true
+    t.index ["status", "created_at"], name: "index_webhook_events_on_status_and_created_at"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'processed'::character varying, 'ignored'::character varying, 'failed'::character varying]::text[])", name: "webhook_events_status_check"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "audit_logs", "accounts"
@@ -166,5 +228,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_173215) do
   add_foreign_key "invoices", "clients"
   add_foreign_key "memberships", "accounts"
   add_foreign_key "memberships", "users"
+  add_foreign_key "payment_attempts", "accounts"
+  add_foreign_key "payment_attempts", "invoices"
+  add_foreign_key "payments", "accounts"
+  add_foreign_key "payments", "invoices"
+  add_foreign_key "payments", "payment_attempts"
   add_foreign_key "sessions", "users"
+  add_foreign_key "webhook_events", "accounts"
+  add_foreign_key "webhook_events", "payments"
 end

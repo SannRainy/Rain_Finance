@@ -21,6 +21,12 @@
             class: "rounded-md border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-surface dark:text-storm-ink dark:hover:bg-storm-canvas dark:focus-visible:ring-brand-400" %>
         <% end %>
 
+        <% if policy(@invoice).create_payment_link? %>
+          <%= button_to "Generate payment link", invoice_payment_attempts_path(@invoice),
+            method: :post,
+            class: "cursor-pointer rounded-md bg-brand-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:bg-brand-400 dark:text-storm-canvas dark:hover:bg-brand-300 dark:focus-visible:ring-brand-400" %>
+        <% end %>
+
         <% if policy(@invoice).issue? %>
           <%= button_to "Issue invoice", issue_invoice_path(@invoice),
             method: :post,
@@ -158,5 +164,87 @@
         </div>
       <% end %>
     </article>
+
+    <% if @invoice.payment_attempts.any? || @invoice.payments.any? %>
+      <div class="mt-6 space-y-6">
+        <% if @invoice.payment_attempts.any? %>
+          <section aria-labelledby="payment-links-heading" class="overflow-hidden rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+            <div class="border-b border-hairline px-5 py-3.5 dark:border-storm-hairline">
+              <h2 id="payment-links-heading" class="text-base font-semibold text-ink dark:text-storm-ink">Payment links</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-hairline text-left text-sm dark:divide-storm-hairline">
+                <thead class="bg-canvas/60 text-muted dark:bg-storm-canvas/60 dark:text-storm-muted">
+                  <tr>
+                    <th scope="col" class="px-5 py-2.5 font-medium">Order ID</th>
+                    <th scope="col" class="px-5 py-2.5 font-medium">Status</th>
+                    <th scope="col" class="px-5 py-2.5 text-right font-medium">Amount</th>
+                    <th scope="col" class="px-5 py-2.5 text-right font-medium">Link</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
+                  <% @invoice.payment_attempts.order(created_at: :desc).each do |attempt| %>
+                    <tr>
+                      <td class="px-5 py-3 whitespace-nowrap font-mono text-xs text-ink dark:text-storm-ink"><%= attempt.order_id %></td>
+                      <td class="px-5 py-3 whitespace-nowrap">
+                        <span class="<%= payment_status_badge_classes(attempt.status) %>"><%= attempt.status %></span>
+                      </td>
+                      <td class="px-5 py-3 whitespace-nowrap text-right font-medium tabular-nums text-ink dark:text-storm-ink">
+                        <%= format_money(attempt.amount, @invoice.currency) %>
+                      </td>
+                      <td class="px-5 py-3 whitespace-nowrap text-right">
+                        <% if attempt.payment_url.present? && attempt.pending? %>
+                          <%= link_to "Open payment page", attempt.payment_url, target: "_blank", rel: "noopener noreferrer", class: "text-sm #{subtle_link_classes}" %>
+                        <% else %>
+                          <span class="text-xs text-muted dark:text-storm-muted">-</span>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <% end %>
+
+        <% if @invoice.payments.any? %>
+          <section aria-labelledby="payments-heading" class="overflow-hidden rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+            <div class="border-b border-hairline px-5 py-3.5 dark:border-storm-hairline">
+              <h2 id="payments-heading" class="text-base font-semibold text-ink dark:text-storm-ink">Payments</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-hairline text-left text-sm dark:divide-storm-hairline">
+                <thead class="bg-canvas/60 text-muted dark:bg-storm-canvas/60 dark:text-storm-muted">
+                  <tr>
+                    <th scope="col" class="px-5 py-2.5 font-medium">Transaction ID</th>
+                    <th scope="col" class="px-5 py-2.5 font-medium">Status</th>
+                    <th scope="col" class="px-5 py-2.5 font-medium">Paid at</th>
+                    <th scope="col" class="px-5 py-2.5 text-right font-medium">Amount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
+                  <% @invoice.payments.order(created_at: :desc).each do |payment| %>
+                    <tr>
+                      <td class="px-5 py-3 whitespace-nowrap font-mono text-xs text-ink dark:text-storm-ink"><%= payment.provider_transaction_id %></td>
+                      <td class="px-5 py-3 whitespace-nowrap">
+                        <span class="<%= payment_status_badge_classes(payment.status, needs_review: payment.needs_review?) %>">
+                          <%= payment.needs_review? ? "Needs review" : payment.status %>
+                        </span>
+                      </td>
+                      <td class="px-5 py-3 whitespace-nowrap tabular-nums text-muted dark:text-storm-muted">
+                        <%= payment.paid_at&.strftime("%Y-%m-%d %H:%M") || "-" %>
+                      </td>
+                      <td class="px-5 py-3 whitespace-nowrap text-right font-medium tabular-nums text-ink dark:text-storm-ink">
+                        <%= format_money(payment.amount, payment.currency) %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 <% end %>

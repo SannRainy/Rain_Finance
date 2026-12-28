@@ -7,9 +7,20 @@
 #   periodic_cleanup_with_command:
 #     command: "SoftDeletedRecord.due.delete_all"
 #     priority: 2
+#     symbolize_keys: true
 #     schedule: at 5am every day
 
+default: &default
+  sweep_webhook_events:
+    class: Payments::SweepWebhookEventsJob
+    queue: payments
+    schedule: every 5 minutes
+
+development:
+  <<: *default
+
 production:
+  <<: *default
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
