@@ -1,0 +1,54 @@
+<% content_for :title, "#{@client.name} - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <div class="mx-auto max-w-4xl">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <p class="text-sm"><%= link_to "Back to clients", clients_path, class: subtle_link_classes %></p>
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink"><%= @client.name %></h1>
+      </div>
+
+      <% if policy(@client).update? || policy(@client).destroy? %>
+        <div class="flex items-center gap-2">
+          <% if policy(@client).update? %>
+            <%= link_to "Edit client", edit_client_path(@client),
+              class: "rounded-md border border-hairline bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-surface dark:text-storm-ink dark:hover:bg-storm-canvas dark:focus-visible:ring-brand-400" %>
+          <% end %>
+
+          <% if policy(@client).destroy? %>
+            <%= button_to "Delete client", client_path(@client),
+              method: :delete,
+              form: { data: { turbo_confirm: "Delete #{@client.name}?" } },
+              class: "cursor-pointer rounded-md border border-status-overdue/30 bg-status-overdue-bg px-4 py-2 text-sm font-medium text-status-overdue transition-colors hover:bg-status-overdue/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= render "shared/flash_messages" %>
+
+    <section class="mt-6 rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+      <div class="border-b border-hairline px-5 py-4 dark:border-storm-hairline">
+        <h2 class="text-base font-semibold text-ink dark:text-storm-ink">Client details</h2>
+      </div>
+      <dl class="divide-y divide-hairline dark:divide-storm-hairline">
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Email</dt>
+          <dd class="text-sm font-medium text-ink sm:col-span-2 dark:text-storm-ink"><%= @client.email.presence || "-" %></dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Phone</dt>
+          <dd class="text-sm font-medium tabular-nums text-ink sm:col-span-2 dark:text-storm-ink"><%= @client.phone.presence || "-" %></dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Billing address</dt>
+          <dd class="whitespace-pre-line text-sm font-medium text-ink sm:col-span-2 dark:text-storm-ink"><%= @client.billing_address.presence || "-" %></dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Added</dt>
+          <dd class="text-sm font-medium tabular-nums text-ink sm:col-span-2 dark:text-storm-ink"><%= @client.created_at.strftime("%Y-%m-%d %H:%M") %></dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+<% end %>

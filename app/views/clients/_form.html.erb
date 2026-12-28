@@ -1,0 +1,41 @@
+<%= form_with model: client, class: "space-y-5" do |form| %>
+  <% if client.errors.any? %>
+    <div role="alert" class="rounded-md border border-status-overdue/20 bg-status-overdue-bg px-4 py-3 text-sm text-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark">
+      <p class="font-medium"><%= pluralize(client.errors.count, "error") %> prevented saving this client:</p>
+      <ul class="mt-1 list-disc pl-5">
+        <% client.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, "Client name", class: label_classes %>
+    <%= form.text_field :name, required: true, autofocus: true, placeholder: "PT Nusantara Maju", class: input_classes %>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :email, "Email", class: label_classes %>
+      <%= form.email_field :email, placeholder: "billing@client.com", class: input_classes %>
+    </div>
+
+    <div>
+      <%= form.label :phone, "Phone", class: label_classes %>
+      <%= form.telephone_field :phone, placeholder: "+62 812 3456 7890", class: input_classes %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :billing_address, "Billing address", class: label_classes %>
+    <%= form.text_area :billing_address, rows: 3, placeholder: "Street, city, postal code", class: input_classes %>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3 pt-2">
+    <%= form.submit(client.persisted? ? "Save changes" : "Create client", class: primary_button_classes) %>
+    <%= link_to "Cancel",
+      (client.persisted? ? client_path(client) : clients_path),
+      class: "rounded-md border border-hairline bg-surface px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:hover:bg-storm-surface dark:focus-visible:ring-brand-400" %>
+  </div>
+<% end %>

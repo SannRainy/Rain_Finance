@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_170440) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_172326) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -23,6 +23,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170440) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_accounts_on_slug", unique: true
+  end
+
+  create_table "audit_logs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "actor_id"
+    t.string "action", null: false
+    t.string "auditable_type", null: false
+    t.bigint "auditable_id", null: false
+    t.jsonb "changes_data", default: {}, null: false
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_audit_logs_on_account_id_and_created_at", order: { created_at: :desc }
+    t.index ["account_id"], name: "index_audit_logs_on_account_id"
+    t.index ["actor_id"], name: "index_audit_logs_on_actor_id"
+    t.index ["auditable_type", "auditable_id"], name: "index_audit_logs_on_auditable_type_and_auditable_id"
+  end
+
+  create_table "clients", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "email"
+    t.string "phone"
+    t.text "billing_address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_clients_on_account_id_and_name"
+    t.index ["account_id"], name: "index_clients_on_account_id"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -55,6 +82,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170440) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "audit_logs", "accounts"
+  add_foreign_key "audit_logs", "users", column: "actor_id"
+  add_foreign_key "clients", "accounts"
   add_foreign_key "memberships", "accounts"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "users"

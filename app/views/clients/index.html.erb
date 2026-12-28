@@ -1,0 +1,89 @@
+<% content_for :title, "Clients - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink">Clients</h1>
+      <p class="mt-1 text-sm text-muted dark:text-storm-muted">Organizations billed by <%= Current.account.name %>.</p>
+    </div>
+
+    <% if policy(Client).create? %>
+      <div>
+        <%= link_to "New client", new_client_path,
+          class: "inline-flex items-center justify-center rounded-md bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:bg-brand-400 dark:text-storm-canvas dark:hover:bg-brand-300 dark:focus-visible:ring-brand-400 dark:focus-visible:ring-offset-storm-canvas" %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render "shared/flash_messages" %>
+
+  <section class="mt-6 rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+    <div class="border-b border-hairline px-5 py-4 dark:border-storm-hairline">
+      <%= form_with url: clients_path, method: :get, data: { turbo_frame: "clients_list" }, class: "flex flex-col gap-2 sm:flex-row sm:items-center" do |form| %>
+        <%= form.label :q, "Search clients", class: "sr-only" %>
+        <%= form.search_field :q,
+          value: @query,
+          placeholder: "Search by name or email",
+          class: "block w-full rounded-md border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/20 sm:max-w-sm dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:placeholder:text-storm-muted/70 dark:focus-visible:border-brand-400" %>
+        <div class="flex items-center gap-2">
+          <%= form.submit "Search",
+            class: "cursor-pointer rounded-md border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:hover:bg-storm-surface dark:focus-visible:ring-brand-400" %>
+          <% if @query.present? %>
+            <%= link_to "Clear", clients_path, data: { turbo_frame: "clients_list" },
+              class: "text-sm #{subtle_link_classes}" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= turbo_frame_tag "clients_list" do %>
+      <% if @clients.any? %>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-hairline text-left text-sm dark:divide-storm-hairline">
+            <thead class="bg-canvas/60 text-muted dark:bg-storm-canvas/60 dark:text-storm-muted">
+              <tr>
+                <th scope="col" class="px-5 py-3 font-medium">Name</th>
+                <th scope="col" class="px-5 py-3 font-medium">Email</th>
+                <th scope="col" class="px-5 py-3 font-medium">Phone</th>
+                <th scope="col" class="px-5 py-3 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
+              <% @clients.each do |client| %>
+                <tr class="transition-colors hover:bg-canvas/50 dark:hover:bg-storm-canvas/40">
+                  <td class="px-5 py-3.5 font-medium text-ink dark:text-storm-ink">
+                    <%= link_to client.name, client_path(client), data: { turbo_frame: "_top" }, class: subtle_link_classes %>
+                  </td>
+                  <td class="px-5 py-3.5 text-muted dark:text-storm-muted"><%= client.email.presence || "-" %></td>
+                  <td class="px-5 py-3.5 tabular-nums text-muted dark:text-storm-muted"><%= client.phone.presence || "-" %></td>
+                  <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                    <%= link_to "View", client_path(client), data: { turbo_frame: "_top" }, class: "text-sm #{subtle_link_classes}" %>
+                    <% if policy(client).update? %>
+                      <%= link_to "Edit", edit_client_path(client), data: { turbo_frame: "_top" },
+                        class: "ml-4 text-sm font-medium text-muted hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded dark:text-storm-muted dark:hover:text-storm-ink" %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="px-5 py-12 text-center">
+          <p class="text-sm font-medium text-ink dark:text-storm-ink">
+            <%= @query.present? ? "No clients match \"#{@query}\"." : "No clients yet." %>
+          </p>
+          <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+            <% if @query.present? %>
+              Try a different search term or clear the filter.
+            <% elsif policy(Client).create? %>
+              Add your first client to prepare for invoicing.
+            <% else %>
+              Ask a finance or owner member to add a client.
+            <% end %>
+          </p>
+        </div>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

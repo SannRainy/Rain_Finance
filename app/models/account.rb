@@ -1,6 +1,8 @@
 class Account < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :users, through: :memberships
+  has_many :clients, dependent: :destroy
+  has_many :audit_logs, dependent: :delete_all
 
   normalizes :name, with: ->(name) { name.strip }
   normalizes :default_currency, with: ->(currency) { currency.strip.upcase }

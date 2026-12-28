@@ -1,5 +1,6 @@
 class Membership < ApplicationRecord
   include TenantScoped
+  include Auditable
 
   ROLES = { owner: "owner", finance: "finance", staff: "staff" }.freeze
 

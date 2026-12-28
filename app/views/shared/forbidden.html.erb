@@ -1,0 +1,13 @@
+<% content_for :title, "Access denied - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <section class="mx-auto mt-10 max-w-lg rounded-lg border border-hairline bg-surface p-8 text-center dark:border-storm-hairline dark:bg-storm-surface">
+    <h1 class="text-xl font-semibold text-ink dark:text-storm-ink">Access denied</h1>
+    <p class="mt-2 text-sm text-muted dark:text-storm-muted">
+      Your role does not have permission to view or change this resource.
+    </p>
+    <div class="mt-6">
+      <%= link_to "Back to dashboard", root_path, class: primary_button_classes %>
+    </div>
+  </section>
+<% end %>

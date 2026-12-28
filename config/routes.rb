@@ -1,7 +1,12 @@
 Rails.application.routes.draw do
   resource :session, only: %i[ new create destroy ]
   resource :registration, only: %i[ new create ]
+  resource :account_switch, only: :create
   resources :passwords, param: :token
+
+  resources :clients
+  resources :memberships, only: %i[ index create update destroy ]
+  resources :audit_logs, only: :index
 
   get "signup", to: "registrations#new", as: :signup
   get "up" => "rails/health#show", as: :rails_health_check

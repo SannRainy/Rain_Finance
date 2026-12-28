@@ -1,0 +1,18 @@
+class Client < ApplicationRecord
+  include TenantScoped
+  include Auditable
+
+  normalizes :name, with: ->(name) { name.strip }
+  normalizes :email, with: ->(email) { email.strip.downcase.presence }
+  normalizes :phone, with: ->(phone) { phone.strip.presence }
+
+  validates :name, presence: true
+  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+
+  scope :search, ->(query) {
+    return all if query.blank?
+
+    pattern = "%#{sanitize_sql_like(query.strip)}%"
+    where("clients.name ILIKE :q OR clients.email ILIKE :q", q: pattern)
+  }
+end
