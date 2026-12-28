@@ -172,3 +172,19 @@ Sebelum menyatakan sebuah task/PR selesai, agent harus memastikan:
 - [ ] `bundle exec rspec` lulus tanpa error.
 - [ ] `bundle exec rubocop` dan `bundle exec brakeman` lulus tanpa temuan baru.
 - [ ] Tidak ada secret atau hardcoded credential yang ikut ter-commit.
+
+---
+
+## 8. UI & Design Skills (Wajib untuk Pekerjaan UI)
+
+Sebelum membuat atau mengubah view, partial, atau styling:
+
+1. Baca `.agents/skills/frontend-design/SKILL.md`.
+2. Baca `.agents/skills/tailwind/SKILL.md` jika ada.
+3. Baca `DESIGN.md`. Jika belum ada, buat drafnya dan minta persetujuan user sebelum menulis kode UI.
+
+Aturan:
+- Stack UI: ERB, Hotwire (Turbo + Stimulus), dan Tailwind. Jangan pakai React atau SPA.
+- Jika saran skill bertentangan dengan `Agent.md`, ikuti `Agent.md`. Untuk urusan visual, `DESIGN.md` didahulukan daripada skill.
+- Jangan menambah dependency atau library komponen tanpa persetujuan user.
+- Kerjakan satu halaman dulu, minta review, baru terapkan ke halaman lain.
