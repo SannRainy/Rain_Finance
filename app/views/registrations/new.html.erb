@@ -1,39 +1,71 @@
-<%# Minimal unstyled scaffold pending DESIGN.md approval (Agent.md §8) %>
-<main>
-  <h1>Create workspace</h1>
+<% content_for :title, "Create workspace - RainFinance" %>
 
-  <% if flash[:alert].present? %>
-    <p role="alert"><%= flash[:alert] %></p>
-  <% end %>
+<%= render layout: "shared/auth_shell" do %>
+  <section aria-labelledby="signup-heading" class="rounded-lg border border-hairline bg-surface p-7 dark:border-storm-hairline dark:bg-storm-surface sm:p-9">
+    <h2 id="signup-heading" class="text-lg font-semibold text-ink dark:text-storm-ink">Create workspace</h2>
+    <p class="mt-1 text-sm text-muted dark:text-storm-muted">You will start as the workspace owner.</p>
 
-  <%= form_with scope: :registration, url: registration_path do |form| %>
-    <div>
-      <%= form.label :account_name, "Company / workspace name" %>
-      <%= form.text_field :account_name, value: @account&.name, required: true %>
-    </div>
+    <%= render "shared/flash_messages" %>
 
-    <div>
-      <%= form.label :full_name, "Full name" %>
-      <%= form.text_field :full_name, value: @user&.full_name, required: true %>
-    </div>
+    <%= form_with scope: :registration, url: registration_path, class: "mt-6 space-y-5" do |form| %>
+      <div>
+        <%= form.label :account_name, "Company or workspace name", class: label_classes %>
+        <%= form.text_field :account_name,
+          value: @account&.name,
+          required: true,
+          autofocus: true,
+          placeholder: "PT Sinar Abadi",
+          class: input_classes %>
+      </div>
 
-    <div>
-      <%= form.label :email_address, "Email" %>
-      <%= form.email_field :email_address, value: @user&.email_address, required: true, autocomplete: "email" %>
-    </div>
+      <div>
+        <%= form.label :full_name, "Full name", class: label_classes %>
+        <%= form.text_field :full_name,
+          value: @user&.full_name,
+          required: true,
+          autocomplete: "name",
+          placeholder: "Budi Santoso",
+          class: input_classes %>
+      </div>
 
-    <div>
-      <%= form.label :password, "Password" %>
-      <%= form.password_field :password, required: true, autocomplete: "new-password" %>
-    </div>
+      <div>
+        <%= form.label :email_address, "Email", class: label_classes %>
+        <%= form.email_field :email_address,
+          value: @user&.email_address,
+          required: true,
+          autocomplete: "email",
+          placeholder: "you@company.com",
+          class: input_classes %>
+      </div>
 
-    <div>
-      <%= form.label :password_confirmation, "Confirm password" %>
-      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
-    </div>
+      <div>
+        <%= form.label :password, "Password", class: label_classes %>
+        <%= form.password_field :password,
+          required: true,
+          autocomplete: "new-password",
+          placeholder: "Create a password",
+          maxlength: 72,
+          class: input_classes %>
+      </div>
 
-    <%= form.submit "Create workspace" %>
-  <% end %>
+      <div>
+        <%= form.label :password_confirmation, "Confirm password", class: label_classes %>
+        <%= form.password_field :password_confirmation,
+          required: true,
+          autocomplete: "new-password",
+          placeholder: "Repeat your password",
+          maxlength: 72,
+          class: input_classes %>
+      </div>
 
-  <p><%= link_to "Sign in", new_session_path %></p>
-</main>
+      <div class="pt-1">
+        <%= form.submit "Create workspace", class: primary_button_classes(full_width: true) %>
+      </div>
+    <% end %>
+  </section>
+
+  <p class="mt-6 text-center text-sm text-muted dark:text-storm-muted">
+    Already have an account?
+    <%= link_to "Sign in", new_session_path, class: subtle_link_classes %>
+  </p>
+<% end %>

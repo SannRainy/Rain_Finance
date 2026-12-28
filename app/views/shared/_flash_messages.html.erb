@@ -1,0 +1,11 @@
+<% if (alert = flash[:alert]) %>
+  <div role="alert" id="alert" class="mt-4 rounded-md border border-status-overdue/20 bg-status-overdue-bg px-3.5 py-2.5 text-sm text-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark">
+    <%= alert %>
+  </div>
+<% end %>
+
+<% if (notice = flash[:notice]) %>
+  <div role="status" id="notice" class="mt-4 rounded-md border border-status-paid/20 bg-status-paid-bg px-3.5 py-2.5 text-sm text-status-paid dark:border-status-paid-dark/30 dark:bg-status-paid-dark-bg dark:text-status-paid-dark">
+    <%= notice %>
+  </div>
+<% end %>

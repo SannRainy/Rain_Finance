@@ -98,7 +98,7 @@ Desktop (`md:` and up) uses a fixed `w-60` left sidebar and a constrained workin
 
 ### Auth / Onboarding Page (Centered Single Sheet)
 
-Unauthenticated pages (`sign in`, `sign up`, `create first workspace`) avoid bloated split-screen marketing filler. Single crisp centered sheet (`max-w-md`) on Cloud Paper with clear product wordmark, concise description, form fields, and explicit active-voice CTA (`Sign in`, `Create workspace`).
+Unauthenticated pages (`sign in`, `sign up`, `create first workspace`) avoid bloated split-screen marketing filler. Single crisp centered sheet (`max-w-lg`, `p-7 sm:p-9`, `text-base` inputs and buttons) on Cloud Paper with clear product wordmark, concise description, form fields, and explicit active-voice CTA (`Sign in`, `Create workspace`).
 
 ```text
 +--------------------------------------------------------+

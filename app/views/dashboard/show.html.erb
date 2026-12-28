@@ -1,15 +1,80 @@
-<%# Minimal unstyled scaffold pending DESIGN.md approval (Agent.md §8) %>
-<main>
-  <h1>RainFinance</h1>
+<% content_for :title, "Dashboard - RainFinance" %>
 
-  <% if flash[:notice].present? %>
-    <p><%= flash[:notice] %></p>
-  <% end %>
+<%= render layout: "shared/app_shell" do %>
+  <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink">Dashboard</h1>
+      <% if @account.present? %>
+        <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+          Overview for <%= @account.name %>
+        </p>
+      <% end %>
+    </div>
+
+    <% if @membership.present? %>
+      <div class="mt-2 sm:mt-0">
+        <span class="inline-flex items-center rounded-md border border-hairline bg-surface px-2.5 py-1 text-xs font-medium capitalize text-muted dark:border-storm-hairline dark:bg-storm-surface dark:text-storm-muted">
+          <%= @membership.role %> access
+        </span>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render "shared/flash_messages" %>
+
+  <% currency = @account&.default_currency || "IDR" %>
+  <section aria-label="Key metrics" class="mt-6 overflow-hidden rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+    <dl class="grid grid-cols-1 divide-y divide-hairline sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x dark:divide-storm-hairline">
+      <div class="p-5 sm:border-b sm:border-r lg:border-b-0 lg:border-r-0 border-hairline dark:border-storm-hairline">
+        <dt class="text-sm text-muted dark:text-storm-muted">Outstanding</dt>
+        <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink dark:text-storm-ink">
+          <%= currency %> 0
+        </dd>
+      </div>
+      <div class="p-5 sm:border-b lg:border-b-0 border-hairline dark:border-storm-hairline">
+        <dt class="text-sm text-muted dark:text-storm-muted">Collected this month</dt>
+        <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink dark:text-storm-ink">
+          <%= currency %> 0
+        </dd>
+      </div>
+      <div class="p-5 sm:border-r lg:border-r-0 border-hairline dark:border-storm-hairline">
+        <dt class="text-sm text-muted dark:text-storm-muted">Overdue invoices</dt>
+        <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink dark:text-storm-ink">0</dd>
+      </div>
+      <div class="p-5">
+        <dt class="text-sm text-muted dark:text-storm-muted">Draft invoices</dt>
+        <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink dark:text-storm-ink">0</dd>
+      </div>
+    </dl>
+  </section>
 
   <% if @account.present? %>
-    <p>Workspace: <%= @account.name %> (<%= @account.default_currency %>)</p>
-    <p>Role: <%= @membership.role %></p>
-  <% end %>
+    <section aria-labelledby="workspace-details-heading" class="mt-6 rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+      <div class="border-b border-hairline px-5 py-4 dark:border-storm-hairline">
+        <h2 id="workspace-details-heading" class="text-base font-semibold text-ink dark:text-storm-ink">Workspace details</h2>
+        <p class="mt-0.5 text-sm text-muted dark:text-storm-muted">
+          Tenant isolation and authentication are active. Client management, invoicing, and payments come next.
+        </p>
+      </div>
 
-  <%= button_to "Sign out", session_path, method: :delete %>
-</main>
+      <dl class="divide-y divide-hairline dark:divide-storm-hairline">
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Workspace name</dt>
+          <dd class="text-sm font-medium text-ink sm:col-span-2 dark:text-storm-ink"><%= @account.name %></dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Workspace slug</dt>
+          <dd class="text-sm font-medium text-ink sm:col-span-2 dark:text-storm-ink"><%= @account.slug %></dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Default currency</dt>
+          <dd class="text-sm font-medium tabular-nums text-ink sm:col-span-2 dark:text-storm-ink"><%= @account.default_currency %></dd>
+        </div>
+        <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+          <dt class="text-sm text-muted dark:text-storm-muted">Your role</dt>
+          <dd class="text-sm font-medium capitalize text-ink sm:col-span-2 dark:text-storm-ink"><%= @membership.role %></dd>
+        </div>
+      </dl>
+    </section>
+  <% end %>
+<% end %>

@@ -1,0 +1,11 @@
+<% size = local_assigns.fetch(:size, :md) %>
+<% box_classes = size == :sm ? "h-9 w-9" : "h-12 w-12" %>
+<% icon_classes = size == :sm ? "h-4 w-4" : "h-6 w-6" %>
+
+<div class="flex <%= box_classes %> shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface text-brand-600 dark:border-storm-hairline dark:bg-storm-surface dark:text-brand-400">
+  <svg class="<%= icon_classes %>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M7 6v12" />
+    <path d="M12 4v16" />
+    <path d="M17 8v8" />
+  </svg>
+</div>
