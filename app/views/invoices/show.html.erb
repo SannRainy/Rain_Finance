@@ -1,0 +1,162 @@
+<% content_for :title, "#{@invoice.display_number} - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <div class="mx-auto max-w-4xl">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <p class="text-sm"><%= link_to "Back to invoices", invoices_path, class: subtle_link_classes %></p>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-semibold tabular-nums tracking-tight text-ink dark:text-storm-ink">
+            <%= @invoice.display_number %>
+          </h1>
+          <span class="<%= invoice_status_badge_classes(@invoice.status) %>">
+            <%= invoice_status_label(@invoice.status) %>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <% if policy(@invoice).update? %>
+          <%= link_to "Edit draft", edit_invoice_path(@invoice),
+            class: "rounded-md border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-surface dark:text-storm-ink dark:hover:bg-storm-canvas dark:focus-visible:ring-brand-400" %>
+        <% end %>
+
+        <% if policy(@invoice).issue? %>
+          <%= button_to "Issue invoice", issue_invoice_path(@invoice),
+            method: :post,
+            form: { data: { turbo_confirm: "Issue this invoice? Amounts and line items will be locked." } },
+            class: "cursor-pointer rounded-md bg-brand-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:bg-brand-400 dark:text-storm-canvas dark:hover:bg-brand-300 dark:focus-visible:ring-brand-400" %>
+        <% end %>
+
+        <% if @invoice.pdf_available? %>
+          <%= link_to "Download PDF", pdf_invoice_path(@invoice),
+            class: "rounded-md border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-surface dark:text-storm-ink dark:hover:bg-storm-canvas dark:focus-visible:ring-brand-400" %>
+        <% elsif policy(@invoice).generate_pdf? %>
+          <%= button_to "Generate PDF", generate_pdf_invoice_path(@invoice),
+            method: :post,
+            class: "cursor-pointer rounded-md border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-surface dark:text-storm-ink dark:hover:bg-storm-canvas dark:focus-visible:ring-brand-400" %>
+        <% end %>
+
+        <% if policy(@invoice).void? && !@invoice.draft? %>
+          <%= button_to "Void invoice", void_invoice_path(@invoice),
+            method: :post,
+            form: { data: { turbo_confirm: "Void #{@invoice.display_number}? This cannot be undone." } },
+            class: "cursor-pointer rounded-md border border-status-overdue/30 bg-status-overdue-bg px-3.5 py-2 text-sm font-medium text-status-overdue transition-colors hover:bg-status-overdue/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark" %>
+        <% end %>
+
+        <% if policy(@invoice).destroy? %>
+          <%= button_to "Delete draft", invoice_path(@invoice),
+            method: :delete,
+            form: { data: { turbo_confirm: "Delete this draft invoice?" } },
+            class: "cursor-pointer rounded-md border border-status-overdue/30 bg-status-overdue-bg px-3.5 py-2 text-sm font-medium text-status-overdue transition-colors hover:bg-status-overdue/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark" %>
+        <% end %>
+      </div>
+    </div>
+
+    <%= render "shared/flash_messages" %>
+
+    <article class="mt-6 rounded-lg border border-hairline bg-surface p-6 dark:border-storm-hairline dark:bg-storm-surface sm:p-8">
+      <div class="grid grid-cols-1 gap-6 border-b border-hairline pb-6 sm:grid-cols-2 dark:border-storm-hairline">
+        <div>
+          <p class="text-xs font-medium text-muted dark:text-storm-muted">Bill to</p>
+          <p class="mt-1 text-base font-semibold text-ink dark:text-storm-ink"><%= @invoice.client.name %></p>
+          <% if @invoice.client.email.present? %>
+            <p class="mt-0.5 text-sm text-muted dark:text-storm-muted"><%= @invoice.client.email %></p>
+          <% end %>
+          <% if @invoice.client.phone.present? %>
+            <p class="mt-0.5 text-sm tabular-nums text-muted dark:text-storm-muted"><%= @invoice.client.phone %></p>
+          <% end %>
+          <% if @invoice.client.billing_address.present? %>
+            <p class="mt-1 whitespace-pre-line text-sm text-muted dark:text-storm-muted"><%= @invoice.client.billing_address %></p>
+          <% end %>
+        </div>
+
+        <dl class="space-y-2 text-sm sm:text-right">
+          <div class="flex justify-between sm:justify-end sm:gap-4">
+            <dt class="text-muted dark:text-storm-muted">Issue date</dt>
+            <dd class="font-medium tabular-nums text-ink dark:text-storm-ink"><%= @invoice.issue_date&.to_s || "-" %></dd>
+          </div>
+          <div class="flex justify-between sm:justify-end sm:gap-4">
+            <dt class="text-muted dark:text-storm-muted">Due date</dt>
+            <dd class="font-medium tabular-nums text-ink dark:text-storm-ink"><%= @invoice.due_date&.to_s || "-" %></dd>
+          </div>
+          <div class="flex justify-between sm:justify-end sm:gap-4">
+            <dt class="text-muted dark:text-storm-muted">Currency</dt>
+            <dd class="font-medium tabular-nums text-ink dark:text-storm-ink"><%= @invoice.currency %></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="min-w-full divide-y divide-hairline text-left text-sm dark:divide-storm-hairline">
+          <thead class="text-muted dark:text-storm-muted">
+            <tr>
+              <th scope="col" class="py-2.5 pr-4 font-medium">Description</th>
+              <th scope="col" class="py-2.5 px-4 text-right font-medium">Qty</th>
+              <th scope="col" class="py-2.5 px-4 text-right font-medium">Unit price</th>
+              <th scope="col" class="py-2.5 pl-4 text-right font-medium">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
+            <% @invoice.invoice_items.each do |item| %>
+              <tr>
+                <td class="py-3.5 pr-4 text-ink dark:text-storm-ink"><%= item.description %></td>
+                <td class="py-3.5 px-4 text-right tabular-nums text-muted dark:text-storm-muted">
+                  <%= BigDecimal(item.quantity.to_s).to_s("F").sub(/\.0+\z/, "") %>
+                </td>
+                <td class="py-3.5 px-4 text-right tabular-nums text-muted dark:text-storm-muted">
+                  <%= format_money(item.unit_price, @invoice.currency) %>
+                </td>
+                <td class="py-3.5 pl-4 text-right font-medium tabular-nums text-ink dark:text-storm-ink">
+                  <%= format_money(item.line_total, @invoice.currency) %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-6 flex justify-end border-t border-hairline pt-5 dark:border-storm-hairline">
+        <dl class="w-full max-w-xs divide-y divide-hairline text-sm dark:divide-storm-hairline">
+          <div class="flex justify-between py-2">
+            <dt class="text-muted dark:text-storm-muted">Subtotal</dt>
+            <dd class="font-medium tabular-nums text-ink dark:text-storm-ink"><%= format_money(@invoice.subtotal_amount, @invoice.currency) %></dd>
+          </div>
+          <% if @invoice.discount_amount.positive? %>
+            <div class="flex justify-between py-2">
+              <dt class="text-muted dark:text-storm-muted">Discount</dt>
+              <dd class="font-medium tabular-nums text-ink dark:text-storm-ink">-<%= format_money(@invoice.discount_amount, @invoice.currency) %></dd>
+            </div>
+          <% end %>
+          <% if @invoice.tax_rate_bps.positive? %>
+            <div class="flex justify-between py-2">
+              <dt class="text-muted dark:text-storm-muted">Tax (<%= @invoice.tax_rate_percent %>%)</dt>
+              <dd class="font-medium tabular-nums text-ink dark:text-storm-ink"><%= format_money(@invoice.tax_amount, @invoice.currency) %></dd>
+            </div>
+          <% end %>
+          <div class="flex justify-between pt-3 text-base font-semibold">
+            <dt class="text-ink dark:text-storm-ink">Total</dt>
+            <dd class="tabular-nums text-ink dark:text-storm-ink"><%= format_money(@invoice.total_amount, @invoice.currency) %></dd>
+          </div>
+          <% if @invoice.paid_amount.positive? %>
+            <div class="flex justify-between py-2">
+              <dt class="text-muted dark:text-storm-muted">Paid</dt>
+              <dd class="font-medium tabular-nums text-status-paid dark:text-status-paid-dark"><%= format_money(@invoice.paid_amount, @invoice.currency) %></dd>
+            </div>
+            <div class="flex justify-between py-2 font-semibold">
+              <dt class="text-ink dark:text-storm-ink">Balance due</dt>
+              <dd class="tabular-nums text-ink dark:text-storm-ink"><%= format_money(@invoice.remaining_amount, @invoice.currency) %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+
+      <% if @invoice.notes.present? %>
+        <div class="mt-6 border-t border-hairline pt-5 dark:border-storm-hairline">
+          <h2 class="text-xs font-medium text-muted dark:text-storm-muted">Notes</h2>
+          <p class="mt-1.5 whitespace-pre-line text-sm text-ink dark:text-storm-ink"><%= @invoice.notes %></p>
+        </div>
+      <% end %>
+    </article>
+  </div>
+<% end %>

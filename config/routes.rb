@@ -5,6 +5,14 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
 
   resources :clients
+  resources :invoices do
+    member do
+      post :issue
+      post :void
+      post :generate_pdf
+      get :pdf, action: :download_pdf
+    end
+  end
   resources :memberships, only: %i[ index create update destroy ]
   resources :audit_logs, only: :index
 

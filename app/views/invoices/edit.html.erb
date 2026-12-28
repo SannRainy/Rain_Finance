@@ -1,0 +1,12 @@
+<% content_for :title, "Edit #{@invoice.display_number} - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <div class="mx-auto max-w-4xl">
+    <p class="text-sm"><%= link_to "Back to invoice", invoice_path(@invoice), class: subtle_link_classes %></p>
+    <h1 class="mt-2 text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink">Edit draft invoice</h1>
+
+    <section class="mt-6 rounded-lg border border-hairline bg-surface p-6 dark:border-storm-hairline dark:bg-storm-surface sm:p-8">
+      <%= render "form", invoice: @invoice %>
+    </section>
+  </div>
+<% end %>

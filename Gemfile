@@ -42,6 +42,10 @@ gem "thruster", require: false
 # Authorization (RBAC per tenant)
 gem "pundit", "~> 2.4"
 
+# Asynchronous PDF invoice generation
+gem "prawn", "~> 2.5"
+gem "prawn-table", "~> 0.2"
+
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.0", ">= 2.0.3"
 

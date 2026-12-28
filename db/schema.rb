@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_172326) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_173215) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -22,7 +22,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_172326) do
     t.jsonb "settings", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "invoice_sequence", default: 0, null: false
     t.index ["slug"], name: "index_accounts_on_slug", unique: true
+  end
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
   create_table "audit_logs", force: :cascade do |t|
@@ -50,6 +79,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_172326) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "name"], name: "index_clients_on_account_id_and_name"
     t.index ["account_id"], name: "index_clients_on_account_id"
+  end
+
+  create_table "invoice_items", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "invoice_id", null: false
+    t.string "description", null: false
+    t.decimal "quantity", precision: 12, scale: 2, default: "1.0", null: false
+    t.bigint "unit_price", default: 0, null: false
+    t.bigint "line_total", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "invoice_id"], name: "index_invoice_items_on_account_id_and_invoice_id"
+    t.index ["account_id"], name: "index_invoice_items_on_account_id"
+    t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id"
+    t.check_constraint "quantity > 0::numeric AND unit_price >= 0 AND line_total >= 0", name: "invoice_items_values_check"
+  end
+
+  create_table "invoices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "client_id", null: false
+    t.string "invoice_number"
+    t.string "status", default: "draft", null: false
+    t.string "currency", default: "IDR", null: false
+    t.bigint "subtotal_amount", default: 0, null: false
+    t.bigint "discount_amount", default: 0, null: false
+    t.integer "tax_rate_bps", default: 0, null: false
+    t.bigint "tax_amount", default: 0, null: false
+    t.bigint "total_amount", default: 0, null: false
+    t.bigint "paid_amount", default: 0, null: false
+    t.date "issue_date"
+    t.date "due_date"
+    t.text "notes"
+    t.datetime "issued_at"
+    t.datetime "paid_at"
+    t.datetime "voided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "invoice_number"], name: "index_invoices_on_account_id_and_invoice_number", unique: true, where: "(invoice_number IS NOT NULL)"
+    t.index ["account_id", "status", "due_date"], name: "index_invoices_on_account_id_and_status_and_due_date"
+    t.index ["account_id"], name: "index_invoices_on_account_id"
+    t.index ["client_id"], name: "index_invoices_on_client_id"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'issued'::character varying, 'partially_paid'::character varying, 'paid'::character varying, 'overdue'::character varying, 'void'::character varying]::text[])", name: "invoices_status_check"
+    t.check_constraint "subtotal_amount >= 0 AND discount_amount >= 0 AND tax_amount >= 0 AND total_amount >= 0 AND paid_amount >= 0", name: "invoices_amounts_non_negative_check"
+    t.check_constraint "tax_rate_bps >= 0 AND tax_rate_bps <= 10000", name: "invoices_tax_rate_bps_check"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -82,9 +155,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_172326) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "audit_logs", "accounts"
   add_foreign_key "audit_logs", "users", column: "actor_id"
   add_foreign_key "clients", "accounts"
+  add_foreign_key "invoice_items", "accounts"
+  add_foreign_key "invoice_items", "invoices"
+  add_foreign_key "invoices", "accounts"
+  add_foreign_key "invoices", "clients"
   add_foreign_key "memberships", "accounts"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "users"

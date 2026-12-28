@@ -2,6 +2,8 @@ class Client < ApplicationRecord
   include TenantScoped
   include Auditable
 
+  has_many :invoices, dependent: :restrict_with_error
+
   normalizes :name, with: ->(name) { name.strip }
   normalizes :email, with: ->(email) { email.strip.downcase.presence }
   normalizes :phone, with: ->(phone) { phone.strip.presence }

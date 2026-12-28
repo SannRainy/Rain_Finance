@@ -1,0 +1,131 @@
+<%= form_with model: invoice,
+  data: {
+    controller: "invoice-items",
+    invoice_items_currency_value: invoice.currency
+  },
+  class: "space-y-6" do |form| %>
+  <% if invoice.errors.any? %>
+    <div role="alert" class="rounded-md border border-status-overdue/20 bg-status-overdue-bg px-4 py-3 text-sm text-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark">
+      <p class="font-medium"><%= pluralize(invoice.errors.count, "error") %> prevented saving this invoice:</p>
+      <ul class="mt-1 list-disc pl-5">
+        <% invoice.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+    <div class="sm:col-span-1">
+      <%= form.label :client_id, "Client", class: label_classes %>
+      <%= form.select :client_id,
+        options_from_collection_for_select(@clients, :id, :name, invoice.client_id),
+        { include_blank: "Select a client" },
+        required: true,
+        class: input_classes %>
+    </div>
+
+    <div>
+      <%= form.label :issue_date, "Issue date", class: label_classes %>
+      <%= form.date_field :issue_date, class: "#{input_classes} tabular-nums" %>
+    </div>
+
+    <div>
+      <%= form.label :due_date, "Due date", class: label_classes %>
+      <%= form.date_field :due_date, class: "#{input_classes} tabular-nums" %>
+    </div>
+  </div>
+
+  <div class="border-t border-hairline pt-5 dark:border-storm-hairline">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-base font-semibold text-ink dark:text-storm-ink">Line items</h2>
+      <button
+        type="button"
+        data-action="invoice-items#addItem"
+        class="cursor-pointer rounded-md border border-hairline bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:hover:bg-storm-surface dark:focus-visible:ring-brand-400"
+      >
+        Add line item
+      </button>
+    </div>
+
+    <div data-invoice-items-target="container" class="mt-2">
+      <%= form.fields_for :invoice_items do |item_form| %>
+        <%= render "item_fields", f: item_form, invoice: invoice %>
+      <% end %>
+    </div>
+
+    <template data-invoice-items-target="template">
+      <%= form.fields_for :invoice_items, InvoiceItem.new(quantity: 1, unit_price: 0), child_index: "NEW_RECORD" do |item_form| %>
+        <%= render "item_fields", f: item_form, invoice: invoice %>
+      <% end %>
+    </template>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 border-t border-hairline pt-5 lg:grid-cols-2 dark:border-storm-hairline">
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <%= form.label :discount_amount, "Discount (#{invoice.currency})", class: label_classes %>
+          <%= form.number_field :discount_amount,
+            min: "0",
+            step: "1",
+            data: { invoice_items_target: "discountInput", action: "input->invoice-items#recalculate" },
+            class: "#{input_classes} text-right tabular-nums" %>
+        </div>
+
+        <div>
+          <%= form.label :tax_rate_percent, "Tax rate (%)", class: label_classes %>
+          <%= form.number_field :tax_rate_percent,
+            value: invoice.tax_rate_percent,
+            min: "0",
+            max: "100",
+            step: "0.01",
+            data: { invoice_items_target: "taxRateInput", action: "input->invoice-items#recalculate" },
+            class: "#{input_classes} text-right tabular-nums" %>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :notes, "Notes", class: label_classes %>
+        <%= form.text_area :notes, rows: 3, placeholder: "Payment instructions or terms", class: input_classes %>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-hairline bg-canvas/60 p-5 dark:border-storm-hairline dark:bg-storm-canvas/60">
+      <h3 class="text-sm font-semibold text-ink dark:text-storm-ink">Summary preview</h3>
+      <dl class="mt-3 divide-y divide-hairline text-sm dark:divide-storm-hairline">
+        <div class="flex items-center justify-between py-2">
+          <dt class="text-muted dark:text-storm-muted">Subtotal</dt>
+          <dd data-invoice-items-target="subtotal" class="font-medium tabular-nums text-ink dark:text-storm-ink">
+            <%= format_money(invoice.subtotal_amount, invoice.currency) %>
+          </dd>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <dt class="text-muted dark:text-storm-muted">Discount</dt>
+          <dd data-invoice-items-target="discount" class="font-medium tabular-nums text-ink dark:text-storm-ink">
+            -<%= format_money(invoice.discount_amount, invoice.currency) %>
+          </dd>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <dt class="text-muted dark:text-storm-muted">Tax</dt>
+          <dd data-invoice-items-target="tax" class="font-medium tabular-nums text-ink dark:text-storm-ink">
+            <%= format_money(invoice.tax_amount, invoice.currency) %>
+          </dd>
+        </div>
+        <div class="flex items-center justify-between pt-3 text-base font-semibold">
+          <dt class="text-ink dark:text-storm-ink">Total</dt>
+          <dd data-invoice-items-target="total" class="tabular-nums text-ink dark:text-storm-ink">
+            <%= format_money(invoice.total_amount, invoice.currency) %>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3 pt-2">
+    <%= form.submit(invoice.persisted? ? "Save changes" : "Create draft", class: primary_button_classes) %>
+    <%= link_to "Cancel",
+      (invoice.persisted? ? invoice_path(invoice) : invoices_path),
+      class: "rounded-md border border-hairline bg-surface px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:hover:bg-storm-surface dark:focus-visible:ring-brand-400" %>
+  </div>
+<% end %>
