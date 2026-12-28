@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "frontend-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "tailwind": {
+      "commit": "035813044581a244b0a29a8cd0ceb38bdb618286",
+      "computedHash": "408ff783333f2e76fea125470b7422882735f197667ba65b6c57c96e6e31cdc9",
+      "skillPath": "SKILL.md",
+      "source": "firedev/tailwind-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
