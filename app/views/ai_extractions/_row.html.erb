@@ -1,0 +1,23 @@
+<tr id="ai_extraction_<%= extraction.id %>" class="transition-colors duration-150 hover:bg-canvas/50 dark:hover:bg-storm-canvas/40">
+  <td class="px-5 py-3.5 font-medium text-ink dark:text-storm-ink">
+    <%= link_to(extraction.document.attached? ? extraction.document.filename.to_s : "Order upload ##{extraction.id}", ai_extraction_path(extraction), class: subtle_link_classes) %>
+  </td>
+  <td class="px-5 py-3.5 whitespace-nowrap">
+    <%= status_badge(label: extraction.status.capitalize, status: extraction.status) %>
+  </td>
+  <td class="px-5 py-3.5 text-muted dark:text-storm-muted">
+    <%= extraction.extracted_client_name.presence || "—" %>
+  </td>
+  <td class="px-5 py-3.5 whitespace-nowrap text-end tabular-nums text-muted dark:text-storm-muted">
+    <%= extraction.confidence_percent ? "#{extraction.confidence_percent}%" : "—" %>
+  </td>
+  <td class="px-5 py-3.5 whitespace-nowrap text-end">
+    <% if extraction.invoice.present? %>
+      <%= link_to extraction.invoice.display_number, invoice_path(extraction.invoice), class: "text-sm tabular-nums #{subtle_link_classes}" %>
+    <% elsif extraction.reviewable? %>
+      <%= link_to "Review", ai_extraction_path(extraction), class: "text-sm #{subtle_link_classes}" %>
+    <% else %>
+      <span class="text-xs text-muted dark:text-storm-muted">—</span>
+    <% end %>
+  </td>
+</tr>

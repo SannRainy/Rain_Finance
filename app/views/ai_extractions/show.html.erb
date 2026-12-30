@@ -1,0 +1,15 @@
+<% content_for :title, "Order upload - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <%= turbo_stream_from [Current.account, :ai_extractions] if Current.account.present? %>
+
+  <div class="mx-auto max-w-4xl">
+    <p class="mb-3 text-sm"><%= link_to "Back to order uploads", ai_extractions_path, class: subtle_link_classes %></p>
+
+    <%= render "shared/flash_messages" %>
+
+    <div class="mt-4">
+      <%= render "ai_extractions/detail", extraction: @extraction, clients: @clients %>
+    </div>
+  </div>
+<% end %>

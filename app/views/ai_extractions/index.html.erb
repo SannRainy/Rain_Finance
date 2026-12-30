@@ -1,0 +1,53 @@
+<% content_for :title, "Order uploads - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <%= turbo_stream_from [Current.account, :ai_extractions] if Current.account.present? %>
+
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <h1 class="text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink">Order uploads</h1>
+      <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+        Upload a customer purchase order or chat screenshot to prepare a draft invoice. Nothing is issued automatically.
+      </p>
+    </div>
+
+    <div class="shrink-0">
+      <%= link_to "Upload order", new_ai_extraction_path, class: primary_button_classes(size: :sm) %>
+    </div>
+  </div>
+
+  <%= render "shared/flash_messages" %>
+
+  <section class="mt-6 overflow-hidden rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+    <% if @extractions.any? %>
+      <div class="overflow-x-auto" role="region" aria-label="Order uploads list" tabindex="0">
+        <table class="min-w-full divide-y divide-hairline text-start text-sm dark:divide-storm-hairline">
+          <thead class="bg-canvas/60 text-muted dark:bg-storm-canvas/60 dark:text-storm-muted">
+            <tr>
+              <th scope="col" class="px-5 py-3 font-medium">File</th>
+              <th scope="col" class="px-5 py-3 font-medium">Status</th>
+              <th scope="col" class="px-5 py-3 font-medium">Detected client</th>
+              <th scope="col" class="px-5 py-3 text-end font-medium">Confidence</th>
+              <th scope="col" class="px-5 py-3 text-end font-medium">Draft invoice</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
+            <% @extractions.each do |extraction| %>
+              <%= render "ai_extractions/row", extraction: extraction %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="px-5 py-12 text-center">
+        <p class="text-sm font-medium text-ink dark:text-storm-ink">No order uploads yet</p>
+        <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+          Upload a JPEG, PNG, WEBP, or PDF customer order (up to 5 MB) to extract line items into a draft for review.
+        </p>
+        <div class="mt-4">
+          <%= link_to "Upload order", new_ai_extraction_path, class: primary_button_classes(size: :sm) %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+<% end %>

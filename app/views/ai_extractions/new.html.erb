@@ -1,0 +1,40 @@
+<% content_for :title, "Upload customer order - RainFinance" %>
+
+<%= render layout: "shared/app_shell" do %>
+  <div class="mx-auto max-w-2xl">
+    <p class="text-sm"><%= link_to "Back to order uploads", ai_extractions_path, class: subtle_link_classes %></p>
+    <h1 class="mt-2 text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink">Upload customer order</h1>
+    <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+      Upload a purchase order, photo, chat screenshot, or PDF from your client. Extracted data always requires your review before creating a draft invoice.
+    </p>
+
+    <section class="mt-6 rounded-lg border border-hairline bg-surface p-6 dark:border-storm-hairline dark:bg-storm-surface sm:p-8">
+      <%= form_with model: @extraction, url: ai_extractions_path, class: "space-y-5" do |form| %>
+        <% if @extraction.errors.any? %>
+          <div role="alert" class="rounded-md border border-status-overdue/20 bg-status-overdue-bg px-4 py-3 text-sm text-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark">
+            <p class="font-medium"><%= pluralize(@extraction.errors.count, "error") %> prevented uploading this file:</p>
+            <ul class="mt-1 list-disc ps-5">
+              <% @extraction.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= form.label :document, "Order document", class: label_classes %>
+          <%= form.file_field :document,
+            required: true,
+            accept: "image/jpeg,image/png,image/webp,application/pdf",
+            class: "mt-2 block w-full cursor-pointer rounded-md border border-hairline bg-canvas px-3 py-2.5 text-base sm:text-sm text-ink file:me-3 file:cursor-pointer file:rounded file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-brand-700 hover:file:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:file:bg-storm-surface dark:file:text-brand-300 dark:focus-visible:ring-brand-400" %>
+          <p class="mt-1.5 text-xs text-muted dark:text-storm-muted">Accepted formats: JPEG, PNG, WEBP, or PDF. Maximum size: 5 MB.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <%= form.submit "Upload and extract", class: primary_button_classes %>
+          <%= link_to "Cancel", ai_extractions_path, class: secondary_button_classes(size: :md) %>
+        </div>
+      <% end %>
+    </section>
+  </div>
+<% end %>

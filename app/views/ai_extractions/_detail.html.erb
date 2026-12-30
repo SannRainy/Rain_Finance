@@ -1,0 +1,151 @@
+<div id="ai_extraction_detail_<%= extraction.id %>" class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="truncate text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink">
+          <%= extraction.document.attached? ? extraction.document.filename.to_s : "Order upload ##{extraction.id}" %>
+        </h1>
+        <%= status_badge(label: extraction.status.capitalize, status: extraction.status) %>
+      </div>
+      <% if extraction.confidence_percent %>
+        <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+          Extraction confidence: <span class="font-medium tabular-nums text-ink dark:text-storm-ink"><%= extraction.confidence_percent %>%</span>
+        </p>
+      <% end %>
+    </div>
+
+    <% if extraction.invoice.present? %>
+      <div class="shrink-0">
+        <%= link_to "Open draft invoice", invoice_path(extraction.invoice), class: primary_button_classes(size: :sm) %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if extraction.pending? || extraction.processing? %>
+    <section role="status" class="rounded-lg border border-hairline bg-surface p-8 text-center dark:border-storm-hairline dark:bg-storm-surface">
+      <p class="text-base font-semibold text-ink dark:text-storm-ink">Reading order details…</p>
+      <p class="mt-1.5 text-sm text-muted dark:text-storm-muted">
+        This page updates automatically when extraction finishes. No invoice has been created yet.
+      </p>
+    </section>
+  <% elsif extraction.failed? %>
+    <section role="alert" class="rounded-lg border border-status-overdue/20 bg-status-overdue-bg p-6 dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg">
+      <h2 class="text-base font-semibold text-status-overdue dark:text-status-overdue-dark">Extraction failed</h2>
+      <p class="mt-1.5 text-sm text-status-overdue dark:text-status-overdue-dark"><%= extraction.error_message %></p>
+      <div class="mt-4 flex flex-wrap gap-2.5">
+        <%= link_to "Upload another file", new_ai_extraction_path, class: primary_button_classes(size: :sm) %>
+        <%= link_to "Create draft manually", new_invoice_path, class: secondary_button_classes %>
+      </div>
+    </section>
+  <% elsif extraction.confirmed? %>
+    <section class="rounded-lg border border-hairline bg-surface p-6 dark:border-storm-hairline dark:bg-storm-surface">
+      <h2 class="text-base font-semibold text-ink dark:text-storm-ink">Draft invoice created</h2>
+      <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+        This extraction has been converted to a draft invoice. Review and issue it when ready.
+      </p>
+      <% if extraction.invoice.present? %>
+        <div class="mt-4">
+          <%= link_to "View #{extraction.invoice.display_number}", invoice_path(extraction.invoice), class: primary_button_classes(size: :sm) %>
+        </div>
+      <% end %>
+    </section>
+  <% elsif extraction.completed? %>
+    <section aria-labelledby="review-heading" class="rounded-lg border border-hairline bg-surface p-6 dark:border-storm-hairline dark:bg-storm-surface sm:p-8">
+      <div class="border-b border-hairline pb-4 dark:border-storm-hairline">
+        <h2 id="review-heading" class="text-base font-semibold text-ink dark:text-storm-ink">Review and confirm draft</h2>
+        <p class="mt-1 text-sm text-muted dark:text-storm-muted">
+          Check the extracted client, dates, and line items below. Confirming creates a <strong>draft</strong> invoice only — it will not be issued or emailed automatically.
+        </p>
+      </div>
+
+      <%= form_with url: confirm_ai_extraction_path(extraction), method: :post, class: "mt-6 space-y-5" do |form| %>
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <%= form.label :client_id, "Existing client", class: label_classes %>
+            <%= form.select :client_id,
+              options_from_collection_for_select(clients, :id, :name),
+              { include_blank: "Select existing or enter new name" },
+              class: input_classes %>
+          </div>
+
+          <div>
+            <%= form.label :new_client_name, "New client name", class: label_classes %>
+            <%= form.text_field :new_client_name,
+              value: extraction.extracted_client_name,
+              placeholder: "PT Client Baru",
+              class: input_classes %>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <%= form.label :issue_date, "Issue date", class: label_classes %>
+            <%= form.date_field :issue_date, value: extraction.extracted_issue_date, class: "#{input_classes} tabular-nums" %>
+          </div>
+
+          <div>
+            <%= form.label :due_date, "Due date", class: label_classes %>
+            <%= form.date_field :due_date, value: extraction.extracted_due_date, class: "#{input_classes} tabular-nums" %>
+          </div>
+        </div>
+
+        <div class="border-t border-hairline pt-5 dark:border-storm-hairline">
+          <h3 class="text-sm font-semibold text-ink dark:text-storm-ink">Extracted line items</h3>
+          <div class="mt-3 divide-y divide-hairline dark:divide-storm-hairline">
+            <% extraction.extracted_items.each_with_index do |item, index| %>
+              <div class="grid grid-cols-1 gap-3 py-3 sm:grid-cols-12">
+                <div class="sm:col-span-6">
+                  <label for="items_<%= index %>_description" class="block text-xs font-medium text-muted dark:text-storm-muted">Description</label>
+                  <input
+                    id="items_<%= index %>_description"
+                    name="items[<%= index %>][description]"
+                    type="text"
+                    value="<%= item["description"] %>"
+                    required
+                    class="mt-1 <%= compact_input_classes %> bg-surface dark:bg-storm-canvas"
+                  >
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="items_<%= index %>_quantity" class="block text-xs font-medium text-muted dark:text-storm-muted">Qty</label>
+                  <input
+                    id="items_<%= index %>_quantity"
+                    name="items[<%= index %>][quantity]"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value="<%= item["quantity"] %>"
+                    required
+                    class="mt-1 <%= compact_input_classes %> bg-surface text-end tabular-nums dark:bg-storm-canvas"
+                  >
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="items_<%= index %>_unit_price" class="block text-xs font-medium text-muted dark:text-storm-muted">Unit price (<%= extraction.extracted_currency %>)</label>
+                  <input
+                    id="items_<%= index %>_unit_price"
+                    name="items[<%= index %>][unit_price]"
+                    type="number"
+                    step="1"
+                    min="0"
+                    value="<%= item["unit_price"] %>"
+                    required
+                    class="mt-1 <%= compact_input_classes %> bg-surface text-end tabular-nums dark:bg-storm-canvas"
+                  >
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div>
+          <%= form.label :notes, "Notes", class: label_classes %>
+          <%= form.text_area :notes, value: extraction.extracted_notes, rows: 3, class: input_classes %>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <%= form.submit "Create draft invoice", class: primary_button_classes %>
+          <%= link_to "Cancel", ai_extractions_path, class: secondary_button_classes(size: :md) %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</div>

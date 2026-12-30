@@ -14,6 +14,11 @@ Rails.application.routes.draw do
       get :pdf, action: :download_pdf
     end
   end
+  resources :ai_extractions, path: "order_uploads", only: %i[ index show new create ] do
+    member do
+      post :confirm
+    end
+  end
   resources :memberships, only: %i[ index create update destroy ]
   resources :audit_logs, only: :index
 

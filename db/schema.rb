@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_162600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_173703) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -49,6 +49,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_162600) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "ai_extractions", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "uploaded_by_id", null: false
+    t.integer "invoice_id"
+    t.string "status", default: "pending", null: false
+    t.json "extracted_payload", default: {}, null: false
+    t.decimal "confidence_score", precision: 5, scale: 4
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "index_ai_extractions_on_account_id_and_created_at", order: { created_at: :desc }
+    t.index ["account_id", "status"], name: "index_ai_extractions_on_account_id_and_status"
+    t.index ["account_id"], name: "index_ai_extractions_on_account_id"
+    t.index ["invoice_id"], name: "index_ai_extractions_on_invoice_id"
+    t.index ["uploaded_by_id"], name: "index_ai_extractions_on_uploaded_by_id"
+    t.check_constraint "status IN ('pending', 'processing', 'completed', 'confirmed', 'failed')", name: "ai_extractions_status_check"
   end
 
   create_table "audit_logs", force: :cascade do |t|
@@ -232,6 +250,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_162600) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "ai_extractions", "accounts"
+  add_foreign_key "ai_extractions", "invoices"
+  add_foreign_key "ai_extractions", "users", column: "uploaded_by_id"
   add_foreign_key "audit_logs", "accounts"
   add_foreign_key "audit_logs", "users", column: "actor_id"
   add_foreign_key "clients", "accounts"

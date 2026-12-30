@@ -15,11 +15,11 @@ module InvoicesHelper
     base = "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap"
 
     case status.to_s
-    when "paid"
+    when "paid", "completed", "confirmed"
       "#{base} border-status-paid/20 bg-status-paid-bg text-status-paid dark:border-status-paid-dark/30 dark:bg-status-paid-dark-bg dark:text-status-paid-dark"
-    when "issued", "partially_paid"
+    when "issued", "partially_paid", "pending", "processing"
       "#{base} border-status-issued/20 bg-status-issued-bg text-status-issued dark:border-status-issued-dark/30 dark:bg-status-issued-dark-bg dark:text-status-issued-dark"
-    when "overdue"
+    when "overdue", "failed"
       "#{base} border-status-overdue/20 bg-status-overdue-bg text-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark"
     else
       "#{base} border-status-draft/20 bg-status-draft-bg text-status-draft dark:border-status-draft-dark/30 dark:bg-status-draft-dark-bg dark:text-status-draft-dark"
@@ -43,11 +43,11 @@ module InvoicesHelper
     return tag.svg(tag.path(d: "M12 9v4M12 17h.01M10.3 3.9 2.4 18a1.9 1.9 0 0 0 1.7 2.8h15.8a1.9 1.9 0 0 0 1.7-2.8L13.7 3.9a1.9 1.9 0 0 0-3.4 0Z"), class: "h-3 w-3 shrink-0", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true") if needs_review
 
     case status.to_s
-    when "paid", "settlement", "capture"
+    when "paid", "settlement", "capture", "completed", "confirmed"
       tag.svg(tag.path(d: "m5 12 4.5 4.5L19 7"), class: "h-3 w-3 shrink-0", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true")
     when "overdue", "deny", "failed", "expired", "expire"
       tag.svg(safe_join([ tag.circle(cx: "12", cy: "12", r: "9"), tag.path(d: "M12 8v4M12 16h.01") ]), class: "h-3 w-3 shrink-0", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "aria-hidden": "true")
-    when "issued", "partially_paid", "pending"
+    when "issued", "partially_paid", "pending", "processing"
       tag.svg(safe_join([ tag.circle(cx: "12", cy: "12", r: "9"), tag.path(d: "M12 7v5l3 2") ]), class: "h-3 w-3 shrink-0", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true")
     else
       tag.svg(tag.circle(cx: "12", cy: "12", r: "4"), class: "h-2.5 w-2.5 shrink-0", viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true")
