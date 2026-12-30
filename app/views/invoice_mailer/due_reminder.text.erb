@@ -1,0 +1,17 @@
+Hello <%= @client.name %>,
+
+This is a reminder regarding invoice <%= @invoice.display_number %> from <%= @account.name %>.
+
+Invoice number: <%= @invoice.display_number %>
+Due date: <%= @invoice.due_date&.to_s || "-" %>
+Status: <%= @invoice.status.tr("_", " ").capitalize %>
+Balance due: <%= format_money(@invoice.remaining_amount, @invoice.currency) %>
+<% if @invoice.notes.present? %>
+
+Notes: <%= @invoice.notes %>
+<% end %>
+
+If you have already made this payment, please disregard this message.
+
+Thank you,
+<%= @account.name %>

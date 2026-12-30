@@ -11,7 +11,7 @@ class CreatePayments < ActiveRecord::Migration[8.1]
       t.bigint :amount, null: false
       t.string :currency, null: false, default: "IDR"
       t.datetime :paid_at
-      t.jsonb :metadata, null: false, default: {}
+      t.json :metadata, null: false, default: {}
 
       t.timestamps
     end

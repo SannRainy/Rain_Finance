@@ -18,6 +18,7 @@ class Invoice < ApplicationRecord
   has_many :invoice_items, dependent: :destroy
   has_many :payment_attempts, dependent: :destroy
   has_many :payments, dependent: :destroy
+  has_many :invoice_reminders, dependent: :destroy
   has_one_attached :pdf
 
   accepts_nested_attributes_for :invoice_items, allow_destroy: true,

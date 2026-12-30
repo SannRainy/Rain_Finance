@@ -19,8 +19,8 @@ Dokumen ini adalah panduan operasional wajib bagi **AI coding agent** maupun dev
 
 | Layer | Teknologi | Catatan |
 |---|---|---|
-| Language & Framework | Ruby 3.3+ / Rails 8.0 | Propshaft, Importmap/Bun, tanpa SPA terpisah |
-| Database | PostgreSQL 16+ | Primary datastore, `bigint` untuk nominal uang |
+| Language & Framework | Ruby 3.4+ / Rails 8.1 | Propshaft, Importmap, tanpa SPA terpisah |
+| Database | SQLite 3 (`storage/*.sqlite3`) | Primary datastore MVP (`bigint` untuk uang, `json` untuk payload); siap pindah ke PostgreSQL saat scale |
 | Frontend | Hotwire (Turbo + Stimulus) + Tailwind CSS | Utamakan server-rendered HTML & Turbo Streams |
 | Async & Realtime | Solid Queue, Solid Cache, Solid Cable | Tanpa dependency Redis |
 | Auth | Rails 8 Authentication Generator | Session cookie untuk Web, Bearer Token untuk API |
@@ -179,9 +179,8 @@ Sebelum menyatakan sebuah task/PR selesai, agent harus memastikan:
 
 Sebelum membuat atau mengubah view, partial, atau styling:
 
-1. Baca `.agents/skills/frontend-design/SKILL.md`.
-2. Baca `.agents/skills/tailwind/SKILL.md` jika ada.
-3. Baca `DESIGN.md`. Jika belum ada, buat drafnya dan minta persetujuan user sebelum menulis kode UI.
+1. Baca `.agents/`.
+2. Baca `DESIGN.md`. Jika belum ada, buat drafnya dan minta persetujuan user sebelum menulis kode UI.
 
 Aturan:
 - Stack UI: ERB, Hotwire (Turbo + Stimulus), dan Tailwind. Jangan pakai React atau SPA.

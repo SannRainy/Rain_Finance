@@ -6,12 +6,22 @@ export default class extends Controller {
   }
 
   toggle() {
-    const isDark = document.documentElement.classList.toggle("dark")
+    const root = document.documentElement
+    root.classList.add("theme-switching")
+
+    const isDark = root.classList.toggle("dark")
     try {
       localStorage.setItem("theme", isDark ? "dark" : "light")
     } catch (_e) {
       // Ignore storage errors in restricted browsing contexts
     }
+
+    // Force style flush so transitions remain suppressed through the theme repaint
+    void root.offsetHeight
+    requestAnimationFrame(() => {
+      root.classList.remove("theme-switching")
+    })
+
     this.syncButtons()
   }
 

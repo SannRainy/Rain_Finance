@@ -1,20 +1,18 @@
-# examples:
-#   periodic_cleanup:
-#     class: CleanSoftDeletedRecordsJob
-#     queue: background
-#     args: [ 1000, { batch_size: 500 } ]
-#     schedule: every hour
-#   periodic_cleanup_with_command:
-#     command: "SoftDeletedRecord.due.delete_all"
-#     priority: 2
-#     symbolize_keys: true
-#     schedule: at 5am every day
-
 default: &default
   sweep_webhook_events:
     class: Payments::SweepWebhookEventsJob
     queue: payments
     schedule: every 5 minutes
+
+  mark_overdue_invoices:
+    class: Invoices::MarkOverdueJob
+    queue: default
+    schedule: every day at 00:15
+
+  send_due_reminders:
+    class: Invoices::SendDueReminderJob
+    queue: mailers
+    schedule: every day at 08:00
 
 development:
   <<: *default

@@ -6,7 +6,7 @@ class CreateAuditLogs < ActiveRecord::Migration[8.1]
       t.string :action, null: false
       t.string :auditable_type, null: false
       t.bigint :auditable_id, null: false
-      t.jsonb :changes_data, null: false, default: {}
+      t.json :changes_data, null: false, default: {}
       t.string :ip_address
       t.datetime :created_at, null: false
     end

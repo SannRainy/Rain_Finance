@@ -14,7 +14,7 @@ class Client < ApplicationRecord
   scope :search, ->(query) {
     return all if query.blank?
 
-    pattern = "%#{sanitize_sql_like(query.strip)}%"
-    where("clients.name ILIKE :q OR clients.email ILIKE :q", q: pattern)
+    pattern = "%#{sanitize_sql_like(query.strip.downcase)}%"
+    where("LOWER(clients.name) LIKE :q OR LOWER(clients.email) LIKE :q", q: pattern)
   }
 end

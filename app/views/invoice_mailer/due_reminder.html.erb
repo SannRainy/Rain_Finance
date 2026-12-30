@@ -1,0 +1,32 @@
+<p>Hello <%= @client.name %>,</p>
+
+<p>
+  This is a reminder regarding invoice <strong><%= @invoice.display_number %></strong>
+  from <strong><%= @account.name %></strong>.
+</p>
+
+<table cellpadding="6" cellspacing="0" border="0" style="border-collapse: collapse;">
+  <tr>
+    <td><strong>Invoice number</strong></td>
+    <td><%= @invoice.display_number %></td>
+  </tr>
+  <tr>
+    <td><strong>Due date</strong></td>
+    <td><%= @invoice.due_date&.to_s || "-" %></td>
+  </tr>
+  <tr>
+    <td><strong>Status</strong></td>
+    <td><%= @invoice.status.tr("_", " ").capitalize %></td>
+  </tr>
+  <tr>
+    <td><strong>Balance due</strong></td>
+    <td><%= format_money(@invoice.remaining_amount, @invoice.currency) %></td>
+  </tr>
+</table>
+
+<% if @invoice.notes.present? %>
+  <p><strong>Notes:</strong> <%= @invoice.notes %></p>
+<% end %>
+
+<p>If you have already made this payment, please disregard this message.</p>
+<p>Thank you,<br><%= @account.name %></p>

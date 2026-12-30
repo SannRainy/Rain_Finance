@@ -9,7 +9,7 @@ class CreatePaymentAttempts < ActiveRecord::Migration[8.1]
       t.bigint :amount, null: false
       t.string :payment_url
       t.datetime :expires_at
-      t.jsonb :metadata, null: false, default: {}
+      t.json :metadata, null: false, default: {}
 
       t.timestamps
     end

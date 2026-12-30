@@ -10,16 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
-  # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_catalog.plpgsql"
-
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_162600) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
     t.string "default_currency", default: "IDR", null: false
     t.string "tax_id"
-    t.jsonb "settings", default: {}, null: false
+    t.json "settings", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "invoice_sequence", default: 0, null: false
@@ -55,12 +52,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
   end
 
   create_table "audit_logs", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "actor_id"
+    t.integer "account_id", null: false
+    t.integer "actor_id"
     t.string "action", null: false
     t.string "auditable_type", null: false
     t.bigint "auditable_id", null: false
-    t.jsonb "changes_data", default: {}, null: false
+    t.json "changes_data", default: {}, null: false
     t.string "ip_address"
     t.datetime "created_at", null: false
     t.index ["account_id", "created_at"], name: "index_audit_logs_on_account_id_and_created_at", order: { created_at: :desc }
@@ -70,7 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
   end
 
   create_table "clients", force: :cascade do |t|
-    t.bigint "account_id", null: false
+    t.integer "account_id", null: false
     t.string "name", null: false
     t.string "email"
     t.string "phone"
@@ -82,8 +79,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
   end
 
   create_table "invoice_items", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "invoice_id", null: false
+    t.integer "account_id", null: false
+    t.integer "invoice_id", null: false
     t.string "description", null: false
     t.decimal "quantity", precision: 12, scale: 2, default: "1.0", null: false
     t.bigint "unit_price", default: 0, null: false
@@ -93,12 +90,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
     t.index ["account_id", "invoice_id"], name: "index_invoice_items_on_account_id_and_invoice_id"
     t.index ["account_id"], name: "index_invoice_items_on_account_id"
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id"
-    t.check_constraint "quantity > 0::numeric AND unit_price >= 0 AND line_total >= 0", name: "invoice_items_values_check"
+    t.check_constraint "quantity > 0 AND unit_price >= 0 AND line_total >= 0", name: "invoice_items_values_check"
+  end
+
+  create_table "invoice_reminders", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "invoice_id", null: false
+    t.string "reminder_type", null: false
+    t.date "sent_on", null: false
+    t.datetime "sent_at", null: false
+    t.string "recipient_email", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "invoice_id"], name: "index_invoice_reminders_on_account_id_and_invoice_id"
+    t.index ["account_id"], name: "index_invoice_reminders_on_account_id"
+    t.index ["invoice_id", "reminder_type"], name: "index_invoice_reminders_on_invoice_id_and_reminder_type", unique: true
+    t.index ["invoice_id"], name: "index_invoice_reminders_on_invoice_id"
+    t.check_constraint "reminder_type IN ('before_due_3d', 'due_today', 'overdue_3d', 'overdue_7d')", name: "invoice_reminders_type_check"
   end
 
   create_table "invoices", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "client_id", null: false
+    t.integer "account_id", null: false
+    t.integer "client_id", null: false
     t.string "invoice_number"
     t.string "status", default: "draft", null: false
     t.string "currency", default: "IDR", null: false
@@ -116,37 +129,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
     t.datetime "voided_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id", "invoice_number"], name: "index_invoices_on_account_id_and_invoice_number", unique: true, where: "(invoice_number IS NOT NULL)"
+    t.index ["account_id", "invoice_number"], name: "index_invoices_on_account_id_and_invoice_number", unique: true, where: "invoice_number IS NOT NULL"
     t.index ["account_id", "status", "due_date"], name: "index_invoices_on_account_id_and_status_and_due_date"
     t.index ["account_id"], name: "index_invoices_on_account_id"
     t.index ["client_id"], name: "index_invoices_on_client_id"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'issued'::character varying, 'partially_paid'::character varying, 'paid'::character varying, 'overdue'::character varying, 'void'::character varying]::text[])", name: "invoices_status_check"
+    t.check_constraint "status IN ('draft', 'issued', 'partially_paid', 'paid', 'overdue', 'void')", name: "invoices_status_check"
     t.check_constraint "subtotal_amount >= 0 AND discount_amount >= 0 AND tax_amount >= 0 AND total_amount >= 0 AND paid_amount >= 0", name: "invoices_amounts_non_negative_check"
     t.check_constraint "tax_rate_bps >= 0 AND tax_rate_bps <= 10000", name: "invoices_tax_rate_bps_check"
   end
 
   create_table "memberships", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "user_id", null: false
+    t.integer "account_id", null: false
+    t.integer "user_id", null: false
     t.string "role", default: "staff", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "user_id"], name: "index_memberships_on_account_id_and_user_id", unique: true
     t.index ["account_id"], name: "index_memberships_on_account_id"
     t.index ["user_id"], name: "index_memberships_on_user_id"
-    t.check_constraint "role::text = ANY (ARRAY['owner'::character varying, 'finance'::character varying, 'staff'::character varying]::text[])", name: "memberships_role_check"
+    t.check_constraint "role IN ('owner', 'finance', 'staff')", name: "memberships_role_check"
   end
 
   create_table "payment_attempts", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "invoice_id", null: false
+    t.integer "account_id", null: false
+    t.integer "invoice_id", null: false
     t.string "provider", default: "midtrans", null: false
     t.string "order_id", null: false
     t.string "status", default: "pending", null: false
     t.bigint "amount", null: false
     t.string "payment_url"
     t.datetime "expires_at"
-    t.jsonb "metadata", default: {}, null: false
+    t.json "metadata", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "invoice_id"], name: "index_payment_attempts_on_account_id_and_invoice_id"
@@ -154,13 +167,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
     t.index ["invoice_id"], name: "index_payment_attempts_on_invoice_id"
     t.index ["provider", "order_id"], name: "index_payment_attempts_on_provider_and_order_id", unique: true
     t.check_constraint "amount > 0", name: "payment_attempts_amount_positive_check"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'paid'::character varying, 'expired'::character varying, 'cancelled'::character varying, 'failed'::character varying]::text[])", name: "payment_attempts_status_check"
+    t.check_constraint "status IN ('pending', 'paid', 'expired', 'cancelled', 'failed')", name: "payment_attempts_status_check"
   end
 
   create_table "payments", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "invoice_id", null: false
-    t.bigint "payment_attempt_id"
+    t.integer "account_id", null: false
+    t.integer "invoice_id", null: false
+    t.integer "payment_attempt_id"
     t.boolean "needs_review", default: false, null: false
     t.string "provider", null: false
     t.string "provider_transaction_id", null: false
@@ -168,7 +181,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
     t.bigint "amount", null: false
     t.string "currency", default: "IDR", null: false
     t.datetime "paid_at"
-    t.jsonb "metadata", default: {}, null: false
+    t.json "metadata", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "invoice_id"], name: "index_payments_on_account_id_and_invoice_id"
@@ -177,11 +190,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
     t.index ["payment_attempt_id"], name: "index_payments_on_payment_attempt_id"
     t.index ["provider", "provider_transaction_id"], name: "index_payments_on_provider_and_provider_transaction_id", unique: true
     t.check_constraint "amount >= 0", name: "payments_amount_non_negative_check"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'settlement'::character varying, 'capture'::character varying, 'deny'::character varying, 'cancel'::character varying, 'expire'::character varying, 'refund'::character varying, 'failed'::character varying]::text[])", name: "payments_status_check"
+    t.check_constraint "status IN ('pending', 'settlement', 'capture', 'deny', 'cancel', 'expire', 'refund', 'failed')", name: "payments_status_check"
   end
 
   create_table "sessions", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.integer "user_id", null: false
     t.string "ip_address"
     t.string "user_agent"
     t.datetime "created_at", null: false
@@ -199,13 +212,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
   end
 
   create_table "webhook_events", force: :cascade do |t|
-    t.bigint "account_id"
-    t.bigint "payment_id"
+    t.integer "account_id"
+    t.integer "payment_id"
     t.string "provider", null: false
     t.string "event_id", null: false
     t.string "event_type"
     t.string "status", default: "pending", null: false
-    t.jsonb "payload", default: {}, null: false
+    t.json "payload", default: {}, null: false
     t.text "error_message"
     t.datetime "processed_at"
     t.datetime "created_at", null: false
@@ -214,7 +227,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
     t.index ["payment_id"], name: "index_webhook_events_on_payment_id"
     t.index ["provider", "event_id"], name: "index_webhook_events_on_provider_and_event_id", unique: true
     t.index ["status", "created_at"], name: "index_webhook_events_on_status_and_created_at"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'processed'::character varying, 'ignored'::character varying, 'failed'::character varying]::text[])", name: "webhook_events_status_check"
+    t.check_constraint "status IN ('pending', 'processed', 'ignored', 'failed')", name: "webhook_events_status_check"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -224,6 +237,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_175646) do
   add_foreign_key "clients", "accounts"
   add_foreign_key "invoice_items", "accounts"
   add_foreign_key "invoice_items", "invoices"
+  add_foreign_key "invoice_reminders", "accounts"
+  add_foreign_key "invoice_reminders", "invoices"
   add_foreign_key "invoices", "accounts"
   add_foreign_key "invoices", "clients"
   add_foreign_key "memberships", "accounts"

@@ -1,4 +1,11 @@
 <div class="min-h-screen bg-canvas dark:bg-storm-canvas" data-controller="drawer">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 dark:focus:bg-brand-400 dark:focus:text-storm-canvas"
+  >
+    Skip to main content
+  </a>
+
   <%# Mobile backdrop %>
   <div
     data-drawer-target="backdrop"
@@ -12,20 +19,21 @@
     id="mobile-navigation-drawer"
     data-drawer-target="panel"
     aria-label="Mobile navigation"
-    class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full border-r border-hairline bg-surface transition-transform duration-200 ease-out md:hidden dark:border-storm-hairline dark:bg-storm-surface"
+    aria-hidden="true"
+    class="fixed inset-y-0 start-0 z-40 w-64 -translate-x-full overflow-y-auto overscroll-contain border-e border-hairline bg-surface transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] md:hidden dark:border-storm-hairline dark:bg-storm-surface"
   >
     <%= render "shared/sidebar", mobile: true %>
   </aside>
 
   <%# Desktop fixed left rail %>
-  <aside class="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-hairline bg-surface md:block dark:border-storm-hairline dark:bg-storm-surface">
+  <aside class="fixed inset-y-0 start-0 z-20 hidden w-64 overflow-y-auto overscroll-contain border-e border-hairline bg-surface md:block dark:border-storm-hairline dark:bg-storm-surface">
     <%= render "shared/sidebar" %>
   </aside>
 
-  <div class="md:pl-64">
+  <div data-drawer-target="content" class="md:ps-64">
     <%# Mobile top bar %>
     <header class="sticky top-0 z-10 flex items-center justify-between border-b border-hairline bg-surface/95 px-4 py-3 backdrop-blur md:hidden dark:border-storm-hairline dark:bg-storm-surface/95">
-      <div class="flex items-center gap-3">
+      <div class="flex min-w-0 items-center gap-3">
         <button
           type="button"
           data-drawer-target="trigger"
@@ -33,19 +41,19 @@
           aria-expanded="false"
           aria-controls="mobile-navigation-drawer"
           aria-label="Open navigation"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-hairline text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:text-storm-ink dark:hover:bg-storm-canvas dark:focus-visible:ring-brand-400"
+          class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-hairline text-ink transition-[background-color,scale] duration-150 ease-out hover:bg-canvas active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:text-storm-ink dark:hover:bg-storm-canvas dark:focus-visible:ring-brand-400"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <span class="text-base font-semibold tracking-tight text-ink dark:text-storm-ink">RainFinance</span>
+        <span class="truncate text-base font-semibold tracking-tight text-ink dark:text-storm-ink">RainFinance</span>
       </div>
 
       <%= render "shared/theme_toggle" %>
     </header>
 
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main id="main-content" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8">
       <%= yield %>
     </main>
   </div>

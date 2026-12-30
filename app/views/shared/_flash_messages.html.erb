@@ -1,11 +1,28 @@
 <% if (alert = flash[:alert]) %>
-  <div role="alert" id="alert" class="mt-4 rounded-md border border-status-overdue/20 bg-status-overdue-bg px-3.5 py-2.5 text-sm text-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark">
-    <%= alert %>
+  <div
+    role="alert"
+    id="alert"
+    data-turbo-cache="false"
+    class="mt-4 flex items-start gap-2.5 rounded-md border border-status-overdue/20 bg-status-overdue-bg px-3.5 py-2.5 text-sm text-status-overdue dark:border-status-overdue-dark/30 dark:bg-status-overdue-dark-bg dark:text-status-overdue-dark"
+  >
+    <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v4M12 16h.01" />
+    </svg>
+    <span class="min-w-0"><%= alert %></span>
   </div>
 <% end %>
 
 <% if (notice = flash[:notice]) %>
-  <div role="status" id="notice" class="mt-4 rounded-md border border-status-paid/20 bg-status-paid-bg px-3.5 py-2.5 text-sm text-status-paid dark:border-status-paid-dark/30 dark:bg-status-paid-dark-bg dark:text-status-paid-dark">
-    <%= notice %>
+  <div
+    role="status"
+    id="notice"
+    data-turbo-cache="false"
+    class="mt-4 flex items-start gap-2.5 rounded-md border border-status-paid/20 bg-status-paid-bg px-3.5 py-2.5 text-sm text-status-paid dark:border-status-paid-dark/30 dark:bg-status-paid-dark-bg dark:text-status-paid-dark"
+  >
+    <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m5 12 4.5 4.5L19 7" />
+    </svg>
+    <span class="min-w-0"><%= notice %></span>
   </div>
 <% end %>

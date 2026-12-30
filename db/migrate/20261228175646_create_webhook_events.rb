@@ -8,7 +8,7 @@ class CreateWebhookEvents < ActiveRecord::Migration[8.1]
       t.string :event_id, null: false
       t.string :event_type
       t.string :status, null: false, default: "pending"
-      t.jsonb :payload, null: false, default: {}
+      t.json :payload, null: false, default: {}
       t.text :error_message
       t.datetime :processed_at
 

@@ -7,7 +7,7 @@ Dokumen ini menjelaskan arsitektur teknis, model data, alur kerja utama, keamana
 ## 1. Tujuan & Prinsip Arsitektur
 
 1. **Production-Grade Monolith:** Memanfaatkan kekuatan Rails 8 (*Majestic Monolith*) untuk menjaga produktivitas tinggi tanpa kompleksitas microservices prematur.
-2. **Low Operational Overhead:** Menggunakan **Solid Queue**, **Solid Cache**, dan **Solid Cable** di atas PostgreSQL sehingga tidak membutuhkan Redis atau cluster terpisah pada deployment awal.
+2. **Low Operational Overhead:** Menggunakan **Solid Queue**, **Solid Cache**, dan **Solid Cable** di atas **SQLite 3** (MVP lokal & single-VPS tanpa dependency Redis atau container database terpisah). Migrasi ke PostgreSQL tetap mudah bila traffic dan write concurrency meningkat.
 3. **Strong Tenant Isolation:** Data antar-perusahaan (tenant) terisolasi ketat pada level aplikasi, database index, policy, dan pengujian otomatis.
 4. **Financial Correctness First:** Nominal uang disimpan dalam integer unit terkecil (`bigint`), ledger pembayaran bersifat append-only, dan webhook gateway bersifat idempotent.
 5. **Human-in-the-Loop AI:** Integrasi AI digunakan untuk mempercepat pekerjaan nyata (ekstraksi PO/pesanan klien ke draf invoice), bukan sekadar chatbot dekoratif, dengan kontrol penuh tetap di tangan user.
@@ -38,7 +38,7 @@ flowchart LR
     end
 
     subgraph Data["Data & External Services"]
-        PG[("PostgreSQL 16+")]
+        PG[("SQLite 3 (MVP) / PostgreSQL (Scale)")]
         Storage["Active Storage (S3 / Cloudflare R2 / Disk)"]
         LLM["Vision LLM API"]
         SMTP["SMTP / Email Provider"]

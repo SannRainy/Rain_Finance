@@ -1,153 +1,103 @@
-# DESIGN.md — RainFinance Visual & UI Design System
+# DESIGN.md — RainFinance UI/UX Design System (Renovated Draft)
 
-> **Status:** Approved by user — follow this specification for all views, partials, and styling (per `Agent.md` §8).
-
----
-
-## 1. Product Context & Aesthetic Direction
-
-- **Subject:** **RainFinance** — a multi-tenant B2B/SME invoicing and payments SaaS (`owner`, `finance`, `staff` roles) built with Ruby on Rails 8, ERB, Hotwire (Turbo + Stimulus), and Tailwind CSS v4.
-- **Primary Job:** Let finance teams issue accurate invoices, collect payments idempotently, track overdue balances in real time, and review AI-extracted draft invoices with zero visual noise.
-- **Visual Direction:** **Quiet Architectural Ledger** — crisp, cool mineral surfaces inspired by rain-washed slate and clean accounting paper. No warm-cream editorial clichés, no dark neon accents, no gradient washes, no decorative SaaS card soup.
-- **Modes:** Light and dark mode from day one via Tailwind v4 class strategy (`.dark` on `<html>`, initialized before first paint in `<head>` to avoid flash).
-- **UI Stack:** ERB templates & partials, Hotwire (Turbo + Stimulus), Tailwind CSS v4 (`@theme` in `app/assets/tailwind/application.css`). No React/SPA and no unapproved UI component dependencies.
+> **Status:** Draft — renovated with `.agents/skills/better-*` (`better-interface`, `better-accessibility`, `better-layout`, `better-typography`, `better-colors`, `better-ui`, `better-writing`, `better-motion`), `frontend-design`, and `tailwind`. Awaiting user review before rolling remaining page edits out (per `Agent.md` §8).
 
 ---
 
-## 2. Color System
+## 1. Direction & Stack
 
-All colors are defined as semantic CSS tokens inside `@theme` (OKLCH in Tailwind v4) — never hardcoded hex values in ERB templates.
-
-### Core Base Palette (Light Mode Anchors)
-
-| Token Name | Hex | Role |
-|---|---|---|
-| **Cloud Paper** | `#F6F8FA` | App canvas background (cool mineral neutral) |
-| **Sheet White** | `#FFFFFF` | Primary working surfaces (tables, invoice sheets, forms, sidebar) |
-| **Storm Ink** | `#14212B` | Primary text, headings, key figures (deep slate-navy, not flat `#111`) |
-| **Mist Slate** | `#5B6B79` | Secondary labels, helper text, muted table metadata |
-| **Hairline** | `#D8E0E6` | Structural 1px borders, table row dividers, input outlines |
-| **Rain Teal** | `#0F6E7A` | Brand accent, primary actions, active nav indicator, keyboard focus rings |
-
-### Semantic Status Colors (Invoice & Payment States Only)
-
-| State | Light Text / Dot | Light Subtle Bg | Purpose |
-|---|---|---|---|
-| **Paid / Settled** | `#1F7A4C` | `#EAF6F0` | Fully paid invoices, settled payments |
-| **Issued / Pending** | `#1D5FA8` | `#ECF3FB` | Sent invoices awaiting payment, pending attempts |
-| **Overdue / Error** | `#B42318` | `#FDEEEC` | Overdue invoices, failed AI extractions, destructive actions |
-| **Draft / Void** | `#5B6B79` | `#EEF2F5` | Unissued drafts, voided records |
-| **Needs Review** | `#9A5B00` | `#FDF5E6` | Partially paid or late payments on voided invoices |
-
-### Dark Mode Pairing
-
-| Light Role | Dark Mode Equivalent |
-|---|---|
-| Cloud Paper (`#F6F8FA`) | Deep Storm (`#0E171E`) |
-| Sheet White (`#FFFFFF`) | Slate Sheet (`#142029`) |
-| Storm Ink (`#14212B`) | Crisp Fog (`#E8EEF2`) |
-| Mist Slate (`#5B6B79`) | Cool Ash (`#91A2B0`) |
-| Hairline (`#D8E0E6`) | Storm Rule (`#253542`) |
-| Rain Teal (`#0F6E7A`) | Bright Teal (`#38A3B0`) |
-
-All text and interactive controls must meet **WCAG AA contrast** (`4.5:1` for body text, `3:1` for large text and UI borders) in both light and dark modes.
+- **Product:** RainFinance — multi-tenant B2B/SME invoicing and payments SaaS (`owner`, `finance`, `staff`).
+- **Aesthetic:** **Quiet Architectural Ledger** — crisp mineral neutrals, deep slate ink, structural hairline borders, zero shadow-card soup, zero gradient washes, one restrained accent (`Rain Teal`).
+- **Stack:** ERB templates & partials, Hotwire (Turbo + Stimulus), Tailwind CSS v4 (`@theme` OKLCH tokens + `.dark` class strategy). No React/SPA, no unapproved UI libraries.
 
 ---
 
-## 3. Typography
+## 2. Color System (`better-colors`)
 
-- **Primary & Display Family:** **`Plus Jakarta Sans`** (clean, legible humanist-geometric sans suited for B2B finance apps in both English and Indonesian). Loaded cleanly via self-hosted or standard stylesheet without adding npm/JS dependencies. Fallback: `ui-sans-serif, system-ui, sans-serif`.
-- **Monospace:** Reserved strictly for technical values (webhook `event_id`, API tokens in Phase 2, raw JSON payloads) — **not** for small UI labels or table captions.
-- **Numerals:** `tabular-nums` on every monetary amount, quantity, subtotal, tax line, invoice number, and date column so ledger rows align vertically.
-- **Scale & Hierarchy:**
-  - Page title: `20px–24px`, semibold (`600`), tight tracking (`-0.02em`), sentence case.
-  - Section heading: `15px–16px`, semibold (`600`), sentence case.
-  - Body & table cells: `14px`, regular (`400`), line length kept readable (`< 80ch` on prose/forms).
-  - Helper / metadata: `12px–13px`, Mist Slate (`#5B6B79`), sentence case.
-- **Avoid:**
-  - ALL-CAPS tracked-out eyebrow labels above headings.
-  - Accenting a single word inside a heading.
-  - Joining unrelated metadata strings with middle dots (`A · B · C`) or spaced em dashes (`WORD — fragment`).
-  - Appending `→` to link or button labels.
+All colors live inside `@theme` in [application.css](file:///home/satya/projects/rain_finance/app/assets/tailwind/application.css) using OKLCH. No hardcoded hex literals in ERB views.
 
----
+| Role | Light Token | Light Hex | Dark Token | Dark Hex |
+|---|---|---|---|---|
+| Page canvas | `canvas` | `#F6F8FA` | `storm-canvas` | `#0E171E` |
+| Primary surface | `surface` | `#FFFFFF` | `storm-surface` | `#142029` |
+| Primary text | `ink` | `#14212B` | `storm-ink` | `#E8EEF2` |
+| Secondary text | `muted` | `#5B6B79` | `storm-muted` | `#91A2B0` |
+| Structural border | `hairline` | `#D8E0E6` | `storm-hairline` | `#253542` |
+| Primary accent | `brand-600` | `#0F6E7A` | `brand-400` | `#38A3B0` |
 
-## 4. Layout & Wireframes
+### Semantic Status Ramps (Never Color Alone)
+- `paid` (`#1F7A4C` / `#EAF6F0`) — paired with **check icon**.
+- `issued` / `partially_paid` / `pending` (`#1D5FA8` / `#ECF3FB`) — paired with **clock icon**.
+- `overdue` / `failed` / `expired` (`#B42318` / `#FDEEEC`) — paired with **exclamation icon**.
+- `draft` / `void` / `cancelled` (`#5B6B79` / `#EEF2F5`) — paired with **dot indicator**.
+- `needs_review` (`#9A5B00` / `#FDF5E6`) — paired with **warning triangle icon**.
 
-### Authenticated App Shell (Left Rail + Working Canvas)
-
-Desktop (`md:` and up) uses a fixed `w-60` left sidebar and a constrained working canvas (`max-w-7xl` for dashboards/tables, `max-w-4xl` for invoice editor/detail sheets). Mobile collapses navigation into a Stimulus-powered slide-over drawer.
-
-```text
-+------------------+--------------------------------------------------------+
-| RainFinance      |  Page title                           [Primary action] |
-| [Account v]      |  Short contextual summary (optional)                   |
-|------------------|--------------------------------------------------------|
-| Dashboard        |  KPI strip (single hairline-divided row, no shadows)   |
-| Invoices         |  Outstanding  | Collected (Mo) | Overdue   | Drafts    |
-| Clients          |--------------------------------------------------------|
-| Order uploads    |  Working sheet (border + Sheet White background)       |
-| Audit log        |  Filters / Search                                      |
-| Team             |  ----------------------------------------------------  |
-|                  |  Invoice #   Client         Due date   Status   Amount |
-|------------------|  INV-0042    PT Sinar       Jan 12     Issued  Rp 15M  |
-| User menu        |  INV-0041    CV Maju        Jan 02     Paid    Rp  8M  |
-| Light / Dark     |  INV-0040    Studio Karya   Dec 20     Overdue Rp  4M  |
-+------------------+--------------------------------------------------------+
-```
-
-### Auth / Onboarding Page (Centered Single Sheet)
-
-Unauthenticated pages (`sign in`, `sign up`, `create first workspace`) avoid bloated split-screen marketing filler. Single crisp centered sheet (`max-w-lg`, `p-7 sm:p-9`, `text-base` inputs and buttons) on Cloud Paper with clear product wordmark, concise description, form fields, and explicit active-voice CTA (`Sign in`, `Create workspace`).
-
-```text
-+--------------------------------------------------------+
-|                                                        |
-|                    RainFinance                         |
-|         Invoicing and payments for teams               |
-|                                                        |
-|              +--------------------------+              |
-|              | Sign in                  |              |
-|              | Email                    |              |
-|              | [                      ] |              |
-|              | Password                 |              |
-|              | [                      ] |              |
-|              | [       Sign in        ] |              |
-|              +--------------------------+              |
-|                                                        |
-+--------------------------------------------------------+
-```
-
-### Alignment & Structural Rules
-- **Text & labels:** Left-aligned.
-- **Currency amounts & numeric quantities:** Right-aligned with `tabular-nums`.
-- **Hierarchy via borders & spacing**, not stacked drop shadows.
-- **Border-radius discipline:** `rounded-lg` (8px) for sheets/panels/modals, `rounded-md` (6px) for buttons/inputs/badges, `rounded-full` only for avatars and status indicator dots.
+Rules:
+- Exactly **one filled primary action** per view (`brand-600` light / `brand-400` dark). Peers use secondary bordered or quiet styles.
+- Switching uses `.dark` on `<html>` only (set before first paint in `<head>`).
+- Text selection uses `brand-100` (light) / `brand-600` (dark).
 
 ---
 
-## 5. Components & Interaction Rules
+## 3. Typography (`better-typography`)
 
-- **Reuse rule:** Extract repeating ERB markup (3+ uses) into partials under `app/views/shared/`. Do not introduce ViewComponent or DaisyUI/Flowbite dependencies unless explicitly approved.
-- **Interactive states:** Every button, link, and input defines `hover:`, `focus-visible:ring-2`, `active:`, and `disabled:` styles. Never strip `outline` without a visible `focus-visible` ring.
-- **Motion:** Restraint by default. No page-load slide/fade choreography across cards. Animate only meaningful state changes: drawer/modal transitions, inline line-item removal, and a brief subtle background highlight when a live Turbo Stream updates an invoice row after payment. Respect `prefers-reduced-motion`.
-- **Responsive targets:** Verify layouts at `375px`, `768px`, `1024px`, and `1440px` with no horizontal page overflow (wide tables scroll inside their own `overflow-x-auto` wrapper).
-
----
-
-## 6. Copywriting & Microcopy
-
-- **Language:** English default (`en`) per `Agent.md`.
-- **Voice:** Active, direct, plain-language, sentence case.
-  - Buttons say exactly what happens: `Create draft`, `Issue invoice`, `Record payment`, `Generate payment link`, `Save changes`.
-  - Match toast messages to button verbs (`Issue invoice` -> `Invoice issued`).
-  - Use user terms, not internal jargon (`Order upload` instead of `AiExtraction`; `Payment link` instead of `PaymentAttempt`; `Activity log` or `Audit log` consistently).
-- **Empty & error states:** Explain what is missing or wrong and give the next action cleanly — no apologies, no vague wording.
+- **Face:** `Plus Jakarta Sans` (`400`, `500`, `600`, `700`). Monospace only for technical IDs (`order_id`, `provider_transaction_id`, JSON payloads).
+- **Root smoothing:** `antialiased` applied once on `<body>`.
+- **Wrapping:** `text-wrap: balance` on `h1`/`h2`; `text-wrap: pretty` on `p`; `text-align: start` across UI.
+- **Numerals:** `tabular-nums` on every monetary amount, quantity, invoice number, count, and date/time column.
+- **Mobile zoom safety:** Every compact form input/select uses `text-base sm:text-sm` (`16px` on mobile) so iOS Safari never auto-zooms.
+- **Punctuation:** Proper em dash (`—`) for empty table cells and typographic dashes/quotes in rendered copy.
+- **Scale:**
+  - Auth sheets: `max-w-lg`, `p-7 sm:p-9`, `text-base` inputs & CTA (user-approved larger scale).
+  - App page titles: `text-2xl` (`24px`, `600`, `-0.02em`).
+  - Section headings: `text-base` (`16px`, `600`).
+  - Body & table rows: `text-sm` (`14px`, `400`).
 
 ---
 
-## 7. Design Self-Review (Against Generic Defaults)
+## 4. Layout & Responsiveness (`better-layout`)
 
-- **Avoided:** Warm cream + terracotta editorial cliché; dark neon/acid-green aesthetic; heavy drop-shadow card grids; ALL-CAPS eyebrow labels; monospace labels; gradient hero accents.
-- **Intentional choices for RainFinance:** Cool slate-rain palette (`Rain Teal` on `Cloud Paper` / `Deep Storm`), tabular ledger alignment, single hairline-divided KPI strip instead of four shadowed cards, document-first invoice sheet width (`max-w-4xl`), and restrained motion strictly tied to real-time payment updates.
-- **Workflow rule (per `Agent.md` §8):** After this `DESIGN.md` is approved, implement **one page first** (e.g., Auth/Onboarding or App Shell + Dashboard), ask for review, then roll the pattern out to remaining pages.
+- **Group with space first, borders second.** Avoid card-inside-card nesting.
+- **Logical properties:** Use `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-0`, `border-e`, `text-start`, `text-end` for direction-dependent layout.
+- **Flex/Grid safety:** Always pair `min-w-0` on text flex children with `shrink-0` on icons and avatars.
+- **Sticky chrome offset:** `scroll-padding-block-start: 4.5rem` on `html` prevents focused controls from hiding under the sticky mobile top bar.
+- **Scrollable tables:** Wrap in `overflow-x-auto` with `role="region"`, `tabindex="0"`, and descriptive `aria-label` so keyboard users can scroll wide tables.
+- **Widths:** `max-w-7xl` for dashboards/lists; `max-w-4xl` for invoice editor/detail sheets; `max-w-lg` for auth/onboarding sheets.
+
+---
+
+## 5. Accessibility (`better-accessibility`)
+
+- **Skip link:** First focusable link inside `_app_shell.html.erb` jumps to `<main id="main-content">`.
+- **Drawer focus management:** Mobile navigation drawer sets `inert` on main content when open, moves focus to the close button, closes on `Escape`, uses `overscroll-behavior: contain`, and restores focus to the trigger button on close.
+- **Focus rings:** Visible `focus-visible:ring-2` (`>= 3:1`) on every interactive element. Error fields show `aria-invalid="true"` with an error-colored focus ring.
+- **Announcements:** Flash messages include semantic icons, `role="alert"` (errors) / `role="status"` (notices), and `data-turbo-cache="false"`.
+- **No hover-only data:** Truncated JSON/technical details use keyboard-accessible `<details>` disclosures instead of hover-only `title` tooltips.
+- **Reduced motion:** Global `@media (prefers-reduced-motion: reduce)` reset disables movement/transitions.
+
+---
+
+## 6. UI Polish & Motion (`better-ui`, `better-motion`)
+
+- **Concentric radii:** Outer sheet `rounded-lg` (`8px`), inner controls/badges `rounded-md` (`6px`), avatars `rounded-full`.
+- **Icons:** Single-color `currentColor` SVGs with stroke matched to adjacent text (`1.75`–`2`).
+- **Press feedback:** Buttons scale to `0.96` on `:active` (`150ms ease-out`), excluding disabled controls.
+- **Drawer transitions:** Enter `300ms cubic-bezier(0.2, 0, 0, 1)`, exit `200ms ease-out`.
+- **Theme-switch suppression:** `theme_controller.js` applies `.theme-switching` across the theme swap and flushes layout before removing it next frame — zero smeared transitions.
+- **Transition specificity:** Never use `transition-all`; name exact changing properties (`transition-[background-color,scale]`, `transition-[border-color,box-shadow]`).
+
+---
+
+## 7. Copywriting (`better-writing`)
+
+- Plain English default, sentence case, active verb-first CTAs (`Create draft`, `Issue invoice`, `Generate payment link`, `Download PDF`, `Void invoice`, `Save role`).
+- Destructive confirmations name the action and exact consequence (`Void INV-2026-0001? Amounts stay locked and active payment links will be cancelled.`).
+- Empty states orient the user and provide one clear next action.
+
+---
+
+## 8. Rollout Status
+
+- **Updated foundation:** `application.css`, `theme_controller.js`, `drawer_controller.js`, `application_helper.rb`, `invoices_helper.rb`, `_app_shell.html.erb`, `_sidebar.html.erb`, `_flash_messages.html.erb`.
+- **Showcase page (review first):** `app/views/invoices/show.html.erb`.
+- **Pending rollout after approval:** `invoices/index`, `invoices/_form`, `clients/*`, `memberships/index`, `audit_logs/index`, `dashboard/show`.

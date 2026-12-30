@@ -5,7 +5,7 @@ class CreateAccounts < ActiveRecord::Migration[8.1]
       t.string :slug, null: false
       t.string :default_currency, null: false, default: "IDR"
       t.string :tax_id
-      t.jsonb :settings, null: false, default: {}
+      t.json :settings, null: false, default: {}
 
       t.timestamps
     end
