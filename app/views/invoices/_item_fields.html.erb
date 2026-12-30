@@ -6,11 +6,11 @@
   <%= f.hidden_field :id if f.object.persisted? %>
   <%= f.hidden_field :_destroy, value: "0" %>
 
-  <div class="sm:col-span-5">
+  <div class="min-w-0 sm:col-span-5">
     <%= f.label :description, "Description", class: "block text-xs font-medium text-muted dark:text-storm-muted" %>
     <%= f.text_field :description,
       placeholder: "Web development retainer",
-      class: "mt-1 block w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/20 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:placeholder:text-storm-muted/70 dark:focus-visible:border-brand-400" %>
+      class: "mt-1 #{compact_input_classes} bg-surface dark:bg-storm-canvas" %>
   </div>
 
   <div class="sm:col-span-2">
@@ -19,7 +19,7 @@
       step: "0.01",
       min: "0.01",
       data: { quantity: true, action: "input->invoice-items#recalculate" },
-      class: "mt-1 block w-full rounded-md border border-hairline bg-surface px-3 py-2 text-right text-sm tabular-nums text-ink focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/20 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:focus-visible:border-brand-400" %>
+      class: "mt-1 #{compact_input_classes} bg-surface text-end tabular-nums dark:bg-storm-canvas" %>
   </div>
 
   <div class="sm:col-span-2">
@@ -28,10 +28,10 @@
       step: "1",
       min: "0",
       data: { unit_price: true, action: "input->invoice-items#recalculate" },
-      class: "mt-1 block w-full rounded-md border border-hairline bg-surface px-3 py-2 text-right text-sm tabular-nums text-ink focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/20 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:focus-visible:border-brand-400" %>
+      class: "mt-1 #{compact_input_classes} bg-surface text-end tabular-nums dark:bg-storm-canvas" %>
   </div>
 
-  <div class="flex items-center justify-between gap-2 sm:col-span-3 sm:justify-end sm:pb-2">
+  <div class="flex items-center justify-between gap-2 sm:col-span-3 sm:justify-end sm:pb-1.5">
     <span data-line-total class="text-sm font-medium tabular-nums text-ink dark:text-storm-ink">
       <%= format_money(f.object.line_total || 0, invoice.currency) %>
     </span>
@@ -39,7 +39,7 @@
       type="button"
       data-action="invoice-items#removeItem"
       aria-label="Remove line item"
-      class="cursor-pointer rounded-md p-1.5 text-muted transition-colors hover:bg-status-overdue-bg hover:text-status-overdue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-overdue dark:text-storm-muted dark:hover:bg-status-overdue-dark-bg dark:hover:text-status-overdue-dark"
+      class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-[background-color,color,scale] duration-150 ease-out hover:bg-status-overdue-bg hover:text-status-overdue active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-overdue dark:text-storm-muted dark:hover:bg-status-overdue-dark-bg dark:hover:text-status-overdue-dark"
     >
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 6 6 18M6 6l12 12" />

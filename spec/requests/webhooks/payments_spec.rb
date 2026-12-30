@@ -79,6 +79,7 @@ RSpec.describe "Payment Webhooks & Idempotency", type: :request do
     }
 
     payload = signed_payload(order_id: attempt.order_id, transaction_id: "tx-dup-1", transaction_status: "settlement")
+    allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to)
 
     expect do
       perform_enqueued_jobs do
@@ -93,6 +94,8 @@ RSpec.describe "Payment Webhooks & Idempotency", type: :request do
     end.to change(Payment, :count).by(1)
       .and change(WebhookEvent, :count).by(1)
 
+    expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to)
+      .with([ account, :dashboard ], hash_including(target: "dashboard_kpis")).once
     expect(invoice.reload).to be_paid
     expect(invoice.paid_amount).to eq(1_000_000)
     expect(WebhookEvent.last.account_id).to eq(account.id)

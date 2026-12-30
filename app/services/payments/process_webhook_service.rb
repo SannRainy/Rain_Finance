@@ -100,6 +100,8 @@ module Payments
         )
       end
 
+      broadcast_dashboard_update(invoice.account)
+
       Result.new(success?: true, data: payment, error: nil)
     rescue Payments::Providers::GatewayError, Payments::Providers::UnknownProviderError => e
       event&.update(status: :failed, error_message: e.message)
@@ -150,6 +152,32 @@ module Payments
         end
 
         invoice.update!(attrs)
+      end
+
+      def broadcast_dashboard_update(account)
+        metrics = Dashboard::MetricsQuery.call(account: account)
+        stream = [ account, :dashboard ]
+
+        Turbo::StreamsChannel.broadcast_replace_to(
+          stream,
+          target: "dashboard_kpis",
+          partial: "dashboard/kpis",
+          locals: { metrics: metrics, account: account }
+        )
+        Turbo::StreamsChannel.broadcast_replace_to(
+          stream,
+          target: "dashboard_recent_invoices",
+          partial: "dashboard/recent_invoices",
+          locals: { recent_invoices: metrics.recent_invoices }
+        )
+        Turbo::StreamsChannel.broadcast_replace_to(
+          stream,
+          target: "dashboard_recent_payments",
+          partial: "dashboard/recent_payments",
+          locals: { recent_payments: metrics.recent_payments }
+        )
+      rescue StandardError => e
+        Rails.logger.error("[Payments::ProcessWebhookService] Failed to broadcast dashboard update for account=#{account.id}: #{e.class}: #{e.message}")
       end
   end
 end

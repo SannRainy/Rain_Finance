@@ -1,0 +1,29 @@
+<% currency = account&.default_currency || "IDR" %>
+<section id="dashboard_kpis" aria-label="Key metrics" class="overflow-hidden rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+  <dl class="grid grid-cols-1 divide-y divide-hairline sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x dark:divide-storm-hairline">
+    <div class="border-hairline p-5 sm:border-e sm:border-b lg:border-e-0 lg:border-b-0 dark:border-storm-hairline">
+      <dt class="text-sm text-muted dark:text-storm-muted">Outstanding</dt>
+      <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink dark:text-storm-ink">
+        <%= format_money(metrics.outstanding_amount, currency) %>
+      </dd>
+    </div>
+    <div class="border-hairline p-5 sm:border-b lg:border-b-0 dark:border-storm-hairline">
+      <dt class="text-sm text-muted dark:text-storm-muted">Collected this month</dt>
+      <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-status-paid dark:text-status-paid-dark">
+        <%= format_money(metrics.collected_this_month, currency) %>
+      </dd>
+    </div>
+    <div class="border-hairline p-5 sm:border-e lg:border-e-0 dark:border-storm-hairline">
+      <dt class="text-sm text-muted dark:text-storm-muted">Overdue invoices</dt>
+      <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight <%= metrics.overdue_count.positive? ? 'text-status-overdue dark:text-status-overdue-dark' : 'text-ink dark:text-storm-ink' %>">
+        <%= metrics.overdue_count %>
+      </dd>
+    </div>
+    <div class="p-5">
+      <dt class="text-sm text-muted dark:text-storm-muted">Draft invoices</dt>
+      <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink dark:text-storm-ink">
+        <%= metrics.draft_count %>
+      </dd>
+    </div>
+  </dl>
+</section>

@@ -52,6 +52,25 @@ RSpec.describe "Invoices", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "filters invoices by status, search query, and due date range" do
+      matching_client = create(:client, account: account_a, name: "PT Search Match")
+      matching_invoice = create(:invoice, :issued, account: account_a, client: matching_client,
+        issue_date: Date.new(2026, 12, 1), due_date: Date.new(2026, 12, 15))
+      create(:invoice, :issued, account: account_a, client: client_a,
+        issue_date: Date.new(2026, 10, 1), due_date: Date.new(2026, 10, 15))
+
+      get invoices_path, params: {
+        status: "issued",
+        q: "search match",
+        from_date: "2026-12-01",
+        to_date: "2026-12-31"
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(matching_invoice.invoice_number)
+      expect(response.body).not_to include("Beta Client")
+    end
+
     it "rejects creating an invoice linked to another tenant's client" do
       expect do
         post invoices_path, params: {

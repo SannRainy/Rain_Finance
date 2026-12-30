@@ -3,6 +3,8 @@ class Account < ApplicationRecord
   has_many :users, through: :memberships
   has_many :clients, dependent: :destroy
   has_many :invoices, dependent: :destroy
+  has_many :payment_attempts, dependent: :destroy
+  has_many :payments, dependent: :destroy
   has_many :audit_logs, dependent: :delete_all
 
   normalizes :name, with: ->(name) { name.strip }

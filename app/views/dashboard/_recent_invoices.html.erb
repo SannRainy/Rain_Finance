@@ -1,0 +1,45 @@
+<section id="dashboard_recent_invoices" aria-labelledby="recent-invoices-heading" class="overflow-hidden rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
+  <div class="flex items-center justify-between gap-3 border-b border-hairline px-5 py-3.5 dark:border-storm-hairline">
+    <h2 id="recent-invoices-heading" class="text-base font-semibold text-ink dark:text-storm-ink">Recent invoices</h2>
+    <%= link_to "View all", invoices_path, class: "text-sm #{subtle_link_classes}" %>
+  </div>
+
+  <% if recent_invoices.any? %>
+    <div class="overflow-x-auto" role="region" aria-label="Recent invoices" tabindex="0">
+      <table class="min-w-full divide-y divide-hairline text-start text-sm dark:divide-storm-hairline">
+        <thead class="bg-canvas/60 text-muted dark:bg-storm-canvas/60 dark:text-storm-muted">
+          <tr>
+            <th scope="col" class="px-5 py-2.5 font-medium">Invoice</th>
+            <th scope="col" class="px-5 py-2.5 font-medium">Client</th>
+            <th scope="col" class="px-5 py-2.5 font-medium">Status</th>
+            <th scope="col" class="px-5 py-2.5 text-end font-medium">Total</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
+          <% recent_invoices.each do |invoice| %>
+            <tr id="dashboard_invoice_<%= invoice.id %>" class="transition-colors duration-150 hover:bg-canvas/50 dark:hover:bg-storm-canvas/40">
+              <td class="px-5 py-3 whitespace-nowrap font-medium tabular-nums">
+                <%= link_to invoice.display_number, invoice_path(invoice), class: subtle_link_classes %>
+              </td>
+              <td class="px-5 py-3 text-ink dark:text-storm-ink"><%= invoice.client.name %></td>
+              <td class="px-5 py-3 whitespace-nowrap">
+                <%= status_badge(label: invoice_status_label(invoice.status), status: invoice.status) %>
+              </td>
+              <td class="px-5 py-3 whitespace-nowrap text-end font-medium tabular-nums text-ink dark:text-storm-ink">
+                <%= format_money(invoice.total_amount, invoice.currency) %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="px-5 py-10 text-center">
+      <p class="text-sm font-medium text-ink dark:text-storm-ink">No invoices yet</p>
+      <p class="mt-1 text-sm text-muted dark:text-storm-muted">Create your first draft invoice to track billing here.</p>
+      <div class="mt-4">
+        <%= link_to "New draft", new_invoice_path, class: primary_button_classes(size: :sm) %>
+      </div>
+    </div>
+  <% end %>
+</section>

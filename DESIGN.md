@@ -1,6 +1,6 @@
 # DESIGN.md — RainFinance UI/UX Design System (Renovated Draft)
 
-> **Status:** Draft — renovated with `.agents/skills/better-*` (`better-interface`, `better-accessibility`, `better-layout`, `better-typography`, `better-colors`, `better-ui`, `better-writing`, `better-motion`), `frontend-design`, and `tailwind`. Awaiting user review before rolling remaining page edits out (per `Agent.md` §8).
+> **Status:** Approved — renovated with `.agents/skills/better-*` (`better-interface`, `better-accessibility`, `better-layout`, `better-typography`, `better-colors`, `better-ui`, `better-writing`, `better-motion`), `frontend-design`, and `tailwind`.
 
 ---
 
@@ -98,6 +98,4 @@ Rules:
 
 ## 8. Rollout Status
 
-- **Updated foundation:** `application.css`, `theme_controller.js`, `drawer_controller.js`, `application_helper.rb`, `invoices_helper.rb`, `_app_shell.html.erb`, `_sidebar.html.erb`, `_flash_messages.html.erb`.
-- **Showcase page (review first):** `app/views/invoices/show.html.erb`.
-- **Pending rollout after approval:** `invoices/index`, `invoices/_form`, `clients/*`, `memberships/index`, `audit_logs/index`, `dashboard/show`.
+- **Status:** Rolled out across all authenticated views (`dashboard`, `invoices`, `clients`, `memberships`, `audit_logs`) and shared shell.

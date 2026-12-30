@@ -5,8 +5,23 @@ class InvoicesController < ApplicationController
   def index
     authorize Invoice, :index?
     @status_filter = Invoice::STATUSES[params[:status]&.to_sym]
+    @query = params[:q].to_s.strip
+    @from_date = parse_filter_date(params[:from_date])
+    @to_date = parse_filter_date(params[:to_date])
+
     @invoices = policy_scope(Invoice).includes(:client).order(created_at: :desc, id: :desc)
     @invoices = @invoices.where(status: @status_filter) if @status_filter.present?
+
+    if @query.present?
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(@query.downcase)}%"
+      @invoices = @invoices.joins(:client).where(
+        "LOWER(COALESCE(invoices.invoice_number, '')) LIKE :q OR LOWER(clients.name) LIKE :q",
+        q: pattern
+      )
+    end
+
+    @invoices = @invoices.where(due_date: @from_date..) if @from_date.present?
+    @invoices = @invoices.where(due_date: ..@to_date) if @to_date.present?
   end
 
   def show
@@ -177,6 +192,14 @@ class InvoicesController < ApplicationController
       (BigDecimal(raw_percent.to_s.strip) * 100).round(0, :half_up).to_i
     rescue ArgumentError
       0
+    end
+
+    def parse_filter_date(raw_date)
+      return nil if raw_date.blank?
+
+      Date.iso8601(raw_date.to_s)
+    rescue ArgumentError
+      nil
     end
 
     def invoice_params

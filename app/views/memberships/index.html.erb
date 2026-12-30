@@ -20,12 +20,12 @@
       <%= form_with scope: :membership, url: memberships_path, class: "mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" do |form| %>
         <div>
           <%= form.label :full_name, "Full name", class: label_classes %>
-          <%= form.text_field :full_name, required: true, placeholder: "Dewi Lestari", class: input_classes %>
+          <%= form.text_field :full_name, required: true, autocomplete: "name", placeholder: "Dewi Lestari", class: input_classes %>
         </div>
 
         <div>
           <%= form.label :email_address, "Email", class: label_classes %>
-          <%= form.email_field :email_address, required: true, placeholder: "dewi@company.com", class: input_classes %>
+          <%= form.email_field :email_address, required: true, autocomplete: "email", placeholder: "dewi@company.com", class: input_classes %>
         </div>
 
         <div>
@@ -44,25 +44,25 @@
   <% end %>
 
   <section class="mt-6 overflow-hidden rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
-    <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-hairline text-left text-sm dark:divide-storm-hairline">
+    <div class="overflow-x-auto" role="region" aria-label="Team members" tabindex="0">
+      <table class="min-w-full divide-y divide-hairline text-start text-sm dark:divide-storm-hairline">
         <thead class="bg-canvas/60 text-muted dark:bg-storm-canvas/60 dark:text-storm-muted">
           <tr>
             <th scope="col" class="px-5 py-3 font-medium">Member</th>
             <th scope="col" class="px-5 py-3 font-medium">Email</th>
             <th scope="col" class="px-5 py-3 font-medium">Role</th>
             <% if policy(Membership).create? %>
-              <th scope="col" class="px-5 py-3 text-right font-medium">Actions</th>
+              <th scope="col" class="px-5 py-3 text-end font-medium">Actions</th>
             <% end %>
           </tr>
         </thead>
         <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
           <% @memberships.each do |membership| %>
-            <tr class="transition-colors hover:bg-canvas/50 dark:hover:bg-storm-canvas/40">
+            <tr class="transition-colors duration-150 hover:bg-canvas/50 dark:hover:bg-storm-canvas/40">
               <td class="px-5 py-3.5 font-medium text-ink dark:text-storm-ink">
                 <%= membership.user.full_name %>
                 <% if membership.user_id == Current.user.id %>
-                  <span class="ml-1.5 text-xs font-normal text-muted dark:text-storm-muted">(you)</span>
+                  <span class="ms-1.5 text-xs font-normal text-muted dark:text-storm-muted">(you)</span>
                 <% end %>
               </td>
               <td class="px-5 py-3.5 text-muted dark:text-storm-muted"><%= membership.user.email_address %></td>
@@ -73,9 +73,8 @@
                     <%= form.select :role,
                       [["Owner", "owner"], ["Finance", "finance"], ["Staff", "staff"]],
                       { selected: membership.role },
-                      class: "rounded-md border border-hairline bg-canvas px-2.5 py-1.5 text-sm text-ink focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/20 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:focus-visible:border-brand-400" %>
-                    <%= form.submit "Save",
-                      class: "cursor-pointer rounded-md border border-hairline bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-ink dark:hover:bg-storm-surface dark:focus-visible:ring-brand-400" %>
+                      class: "#{compact_input_classes} w-auto" %>
+                    <%= form.submit "Save role", class: secondary_button_classes %>
                   <% end %>
                 <% else %>
                   <span class="inline-flex items-center rounded-md border border-hairline bg-canvas px-2.5 py-0.5 text-xs font-medium capitalize text-muted dark:border-storm-hairline dark:bg-storm-canvas dark:text-storm-muted">
@@ -84,12 +83,12 @@
                 <% end %>
               </td>
               <% if policy(Membership).create? %>
-                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                <td class="px-5 py-3.5 text-end whitespace-nowrap">
                   <% if policy(membership).destroy? %>
                     <%= button_to "Remove", membership_path(membership),
                       method: :delete,
-                      form: { data: { turbo_confirm: "Remove #{membership.user.full_name} from #{Current.account.name}?" } },
-                      class: "cursor-pointer rounded text-sm font-medium text-status-overdue hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-overdue dark:text-status-overdue-dark" %>
+                      form: { data: { turbo_confirm: "Remove #{membership.user.full_name} from #{Current.account.name}? They will lose access immediately." } },
+                      class: "cursor-pointer rounded text-sm font-medium text-status-overdue underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-overdue dark:text-status-overdue-dark" %>
                   <% end %>
                 </td>
               <% end %>

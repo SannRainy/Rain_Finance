@@ -2,15 +2,14 @@
 
 <%= render layout: "shared/app_shell" do %>
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <div>
+    <div class="min-w-0">
       <h1 class="text-2xl font-semibold tracking-tight text-ink dark:text-storm-ink">Invoices</h1>
       <p class="mt-1 text-sm text-muted dark:text-storm-muted">Drafts, issued invoices, and payment status for <%= Current.account.name %>.</p>
     </div>
 
     <% if policy(Invoice).create? %>
-      <div>
-        <%= link_to "New draft", new_invoice_path,
-          class: "inline-flex items-center justify-center rounded-md bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:bg-brand-400 dark:text-storm-canvas dark:hover:bg-brand-300 dark:focus-visible:ring-brand-400 dark:focus-visible:ring-offset-storm-canvas" %>
+      <div class="shrink-0">
+        <%= link_to "New draft", new_invoice_path, class: primary_button_classes(size: :sm) %>
       </div>
     <% end %>
   </div>
@@ -18,48 +17,74 @@
   <%= render "shared/flash_messages" %>
 
   <section class="mt-6 rounded-lg border border-hairline bg-surface dark:border-storm-hairline dark:bg-storm-surface">
-    <div class="flex flex-wrap items-center gap-2 border-b border-hairline px-5 py-3.5 dark:border-storm-hairline">
-      <% filter_link_class = ->(active) {
-        "rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 " + (
-          active ?
-            "bg-brand-50 text-brand-700 dark:bg-storm-canvas dark:text-brand-300" :
-            "text-muted hover:bg-canvas hover:text-ink dark:text-storm-muted dark:hover:bg-storm-canvas dark:hover:text-storm-ink"
-        )
-      } %>
-      <%= link_to "All", invoices_path, class: filter_link_class.call(@status_filter.blank?) %>
-      <% Invoice::STATUSES.each_value do |status| %>
-        <%= link_to invoice_status_label(status), invoices_path(status: status), class: filter_link_class.call(@status_filter == status) %>
+    <div class="space-y-3 border-b border-hairline px-5 py-4 dark:border-storm-hairline">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <% filter_link_class = ->(active) {
+          "rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 " + (
+            active ?
+              "bg-brand-50 text-brand-700 dark:bg-storm-canvas dark:text-brand-300" :
+              "text-muted hover:bg-canvas hover:text-ink dark:text-storm-muted dark:hover:bg-storm-canvas dark:hover:text-storm-ink"
+          )
+        } %>
+        <%= link_to "All", invoices_path(q: @query.presence, from_date: @from_date, to_date: @to_date), class: filter_link_class.call(@status_filter.blank?) %>
+        <% Invoice::STATUSES.each_value do |status| %>
+          <%= link_to invoice_status_label(status), invoices_path(status: status, q: @query.presence, from_date: @from_date, to_date: @to_date), class: filter_link_class.call(@status_filter == status) %>
+        <% end %>
+      </div>
+
+      <%= form_with url: invoices_path, method: :get, class: "grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end" do |form| %>
+        <%= form.hidden_field :status, value: @status_filter if @status_filter.present? %>
+
+        <div class="lg:col-span-5">
+          <%= form.label :q, "Search", class: "sr-only" %>
+          <%= form.search_field :q, value: @query, placeholder: "Search invoice number or client", class: compact_input_classes %>
+        </div>
+
+        <div class="lg:col-span-2">
+          <%= form.label :from_date, "Due from", class: "mb-1 block text-xs text-muted lg:sr-only dark:text-storm-muted" %>
+          <%= form.date_field :from_date, value: @from_date, aria: { label: "Due date from" }, class: "#{compact_input_classes} tabular-nums" %>
+        </div>
+
+        <div class="lg:col-span-2">
+          <%= form.label :to_date, "Due to", class: "mb-1 block text-xs text-muted lg:sr-only dark:text-storm-muted" %>
+          <%= form.date_field :to_date, value: @to_date, aria: { label: "Due date to" }, class: "#{compact_input_classes} tabular-nums" %>
+        </div>
+
+        <div class="flex items-center gap-2 lg:col-span-3">
+          <%= form.submit "Apply filters", class: secondary_button_classes %>
+          <% if @query.present? || @from_date.present? || @to_date.present? || @status_filter.present? %>
+            <%= link_to "Clear", invoices_path, class: "px-2 text-sm #{subtle_link_classes}" %>
+          <% end %>
+        </div>
       <% end %>
     </div>
 
     <% if @invoices.any? %>
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-hairline text-left text-sm dark:divide-storm-hairline">
+      <div class="overflow-x-auto" role="region" aria-label="Invoices list" tabindex="0">
+        <table class="min-w-full divide-y divide-hairline text-start text-sm dark:divide-storm-hairline">
           <thead class="bg-canvas/60 text-muted dark:bg-storm-canvas/60 dark:text-storm-muted">
             <tr>
               <th scope="col" class="px-5 py-3 font-medium">Invoice</th>
               <th scope="col" class="px-5 py-3 font-medium">Client</th>
               <th scope="col" class="px-5 py-3 font-medium">Due date</th>
               <th scope="col" class="px-5 py-3 font-medium">Status</th>
-              <th scope="col" class="px-5 py-3 text-right font-medium">Total</th>
+              <th scope="col" class="px-5 py-3 text-end font-medium">Total</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-hairline dark:divide-storm-hairline">
             <% @invoices.each do |invoice| %>
-              <tr class="transition-colors hover:bg-canvas/50 dark:hover:bg-storm-canvas/40">
+              <tr class="transition-colors duration-150 hover:bg-canvas/50 dark:hover:bg-storm-canvas/40">
                 <td class="px-5 py-3.5 whitespace-nowrap font-medium tabular-nums">
                   <%= link_to invoice.display_number, invoice_path(invoice), class: subtle_link_classes %>
                 </td>
                 <td class="px-5 py-3.5 text-ink dark:text-storm-ink"><%= invoice.client.name %></td>
                 <td class="px-5 py-3.5 whitespace-nowrap tabular-nums text-muted dark:text-storm-muted">
-                  <%= invoice.due_date&.to_s || "-" %>
+                  <%= invoice.due_date&.to_s || "—" %>
                 </td>
                 <td class="px-5 py-3.5 whitespace-nowrap">
-                  <span class="<%= invoice_status_badge_classes(invoice.status) %>">
-                    <%= invoice_status_label(invoice.status) %>
-                  </span>
+                  <%= status_badge(label: invoice_status_label(invoice.status), status: invoice.status) %>
                 </td>
-                <td class="px-5 py-3.5 whitespace-nowrap text-right font-medium tabular-nums text-ink dark:text-storm-ink">
+                <td class="px-5 py-3.5 whitespace-nowrap text-end font-medium tabular-nums text-ink dark:text-storm-ink">
                   <%= format_money(invoice.total_amount, invoice.currency) %>
                 </td>
               </tr>
@@ -69,12 +94,22 @@
       </div>
     <% else %>
       <div class="px-5 py-12 text-center">
+        <% filtered = @status_filter.present? || @query.present? || @from_date.present? || @to_date.present? %>
         <p class="text-sm font-medium text-ink dark:text-storm-ink">
-          <%= @status_filter.present? ? "No #{invoice_status_label(@status_filter).downcase} invoices." : "No invoices yet." %>
+          <%= filtered ? "No invoices match the current filters" : "No invoices yet" %>
         </p>
         <p class="mt-1 text-sm text-muted dark:text-storm-muted">
-          Create a draft invoice to add line items, discounts, and tax.
+          <%= filtered ? "Adjust your search or clear filters to see all invoices." : "Create a draft invoice to add line items, discounts, and tax." %>
         </p>
+        <% if filtered %>
+          <div class="mt-4">
+            <%= link_to "Clear filters", invoices_path, class: secondary_button_classes %>
+          </div>
+        <% elsif policy(Invoice).create? %>
+          <div class="mt-4">
+            <%= link_to "New draft", new_invoice_path, class: primary_button_classes(size: :sm) %>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </section>
